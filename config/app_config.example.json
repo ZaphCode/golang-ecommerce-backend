@@ -9,7 +9,9 @@
     "refresh_token_secret": "",
     "access_token_header": "",
     "refresh_token_header": "",
-    "refresh_token_cookie": ""
+    "refresh_token_cookie": "",
+    "proxy_header": "",
+    "trusted_proxies": []
   },
   "oauth": {
     "google": { "client_id": "", "client_secret": "" },

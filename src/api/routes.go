@@ -22,10 +22,10 @@ func (s *Server) CreateAuthRoutes(
 	r.Get("/refresh", authHdlr.RefreshToken)
 	r.Get("/me", authMdlw.AuthRequired, authHdlr.GetAuthUser)
 	r.Get("/signout", authHdlr.SignOut)
-	r.Post("/signin", authHdlr.SignIn)
-	r.Post("/signup", authHdlr.SignUp)
-	r.Post("/forgot-password", authHdlr.ForgotPassword)
-	r.Post("/reset-password", authHdlr.ResetPassword)
+	r.Post("/signin", middlewares.NewRateLimiter(middlewares.SignInRateLimit), authHdlr.SignIn)
+	r.Post("/signup", middlewares.NewRateLimiter(middlewares.SignUpRateLimit), authHdlr.SignUp)
+	r.Post("/forgot-password", middlewares.NewRateLimiter(middlewares.ForgotPasswordRateLimit), authHdlr.ForgotPassword)
+	r.Post("/reset-password", middlewares.NewRateLimiter(middlewares.ResetPasswordRateLimit), authHdlr.ResetPassword)
 }
 
 func (s *Server) CreateUserRoutes(

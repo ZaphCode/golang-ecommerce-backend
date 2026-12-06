@@ -27,9 +27,20 @@ type Server struct {
 //* Constructor
 
 func New() *Server {
+	cfg := config.Get()
+
+	// Without this, behind a proxy c.IP() is the proxy's IP and every client
+	// would share the same rate limit.
+	fc := fiber.Config{}
+	if cfg.Api.ProxyHeader != "" {
+		fc.ProxyHeader = cfg.Api.ProxyHeader
+		fc.EnableTrustedProxyCheck = true
+		fc.TrustedProxies = cfg.Api.TrustedProxies
+	}
+
 	return &Server{
 		tasksCh: make(chan func()),
-		app:     fiber.New(),
+		app:     fiber.New(fc),
 	}
 }
 
@@ -83,6 +94,7 @@ func (s *Server) SetGlobalMiddlewares() {
 	s.app.Use(cors.New(cc))
 	s.app.Use(recover.New())
 	s.app.Use(logger.New())
+	s.app.Use(middlewares.NewRateLimiter(middlewares.GlobalRateLimit))
 	s.app.Use(middlewares.RequestTimeout(utils.RequestTimeout))
 
 	s.app.Get("/api/health", func(c *fiber.Ctx) error {

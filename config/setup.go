@@ -21,6 +21,11 @@ type api struct {
 	AccessTokenHeader  string `json:"access_token_header"`
 	RefreshTokenHeader string `json:"refresh_token_header"`
 	RefreshTokenCookie string `json:"refresh_token_cookie"`
+	// ProxyHeader (e.g. "X-Forwarded-For") is read to get the client IP when
+	// the API runs behind a proxy or load balancer. Only trusted when the
+	// request comes from one of TrustedProxies.
+	ProxyHeader    string   `json:"proxy_header"`
+	TrustedProxies []string `json:"trusted_proxies"`
 }
 
 type oauthServices struct {
