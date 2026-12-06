@@ -1,6 +1,7 @@
 package card
 
 import (
+	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -16,7 +17,7 @@ import (
 // @Failure      500  {object}  dtos.DetailRespErrDTO
 // @Router       /card/list [get]
 func (h *CardHandler) GetUserCards(c *fiber.Ctx) error {
-	cusID, ok := c.Locals("customer-id").(string)
+	cusID, ok := c.Locals(utils.LocalCustomerID).(string)
 
 	if !ok {
 		return h.RespErr(c, 500, "internal server error", "something went wrong")

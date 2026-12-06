@@ -5,8 +5,8 @@ import (
 
 	"github.com/ZaphCode/clean-arch/config"
 	"github.com/ZaphCode/clean-arch/src/api/dtos"
-	"github.com/ZaphCode/clean-arch/src/api/shared"
 	"github.com/ZaphCode/clean-arch/src/services/auth"
+	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -44,7 +44,7 @@ func (h *AuthHandler) SignIn(c *fiber.Ctx) error {
 
 	accessToken, atErr := h.jwtSvc.CreateToken(
 		auth.Claims{ID: user.ID, Role: user.Role},
-		shared.AccessTokenExp, cfg.Api.AccessTokenSecret,
+		utils.AccessTokenExp, cfg.Api.AccessTokenSecret,
 	)
 
 	refreshToken, rtErr := h.jwtSvc.CreateToken(

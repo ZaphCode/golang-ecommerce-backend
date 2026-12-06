@@ -2,6 +2,7 @@ package address
 
 import (
 	"github.com/ZaphCode/clean-arch/src/services/auth"
+	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 )
@@ -26,7 +27,7 @@ func (h *AddressHandler) DeleteAddress(c *fiber.Ctx) error {
 		return h.RespErr(c, 406, "invalid address id")
 	}
 
-	ud, ok := c.Locals("user-data").(*auth.Claims)
+	ud, ok := c.Locals(utils.LocalUserData).(*auth.Claims)
 
 	if !ok {
 		return h.RespErr(c, 500, "internal server error", "something went wrong")

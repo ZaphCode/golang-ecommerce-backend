@@ -1,13 +1,13 @@
 package category
 
 import (
-	"github.com/ZaphCode/clean-arch/src/api/shared"
 	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/ZaphCode/clean-arch/src/services/validation"
+	"github.com/ZaphCode/clean-arch/src/utils"
 )
 
 type CategoryHandler struct {
-	shared.Responder
+	utils.Handler
 	prodSvc domain.ProductService
 	catSvc  domain.CategoryService
 	vldSvc  validation.ValidationService

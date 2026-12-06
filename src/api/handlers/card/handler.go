@@ -1,14 +1,14 @@
 package card
 
 import (
-	"github.com/ZaphCode/clean-arch/src/api/shared"
 	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/ZaphCode/clean-arch/src/services/payment"
 	"github.com/ZaphCode/clean-arch/src/services/validation"
+	"github.com/ZaphCode/clean-arch/src/utils"
 )
 
 type CardHandler struct {
-	shared.Responder
+	utils.Handler
 	usrSvc domain.UserService
 	pmSvc  payment.PaymentService
 	vldSvc validation.ValidationService

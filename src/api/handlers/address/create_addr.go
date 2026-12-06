@@ -3,6 +3,7 @@ package address
 import (
 	"github.com/ZaphCode/clean-arch/src/api/dtos"
 	"github.com/ZaphCode/clean-arch/src/services/auth"
+	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -31,7 +32,7 @@ func (h *AddressHandler) CreateAddress(c *fiber.Ctx) error {
 		return h.RespValErr(c, 400, "one or more fields are invalid", err)
 	}
 
-	ud, ok := c.Locals("user-data").(*auth.Claims)
+	ud, ok := c.Locals(utils.LocalUserData).(*auth.Claims)
 
 	if !ok {
 		return h.RespErr(c, 500, "internal server error", "something went wrong")

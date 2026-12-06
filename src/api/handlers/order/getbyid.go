@@ -1,6 +1,7 @@
 package order
 
 import (
+	"github.com/ZaphCode/clean-arch/src/utils"
 	"net/http"
 
 	"github.com/ZaphCode/clean-arch/src/services/auth"
@@ -28,7 +29,7 @@ func (h *OrderHandler) GetOrderById(c *fiber.Ctx) error {
 		return h.RespErr(c, http.StatusBadRequest, "bad request", "invalid order id")
 	}
 
-	ud, ok := c.Locals("user-data").(*auth.Claims)
+	ud, ok := c.Locals(utils.LocalUserData).(*auth.Claims)
 
 	if !ok {
 		return h.RespErr(c, http.StatusInternalServerError, "internal server error", "something went wrong")

@@ -1,14 +1,14 @@
 package middlewares
 
 import (
-	"github.com/ZaphCode/clean-arch/src/api/shared"
 	"github.com/ZaphCode/clean-arch/src/services/auth"
 	"github.com/ZaphCode/clean-arch/src/services/payment"
+	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/gofiber/fiber/v2"
 )
 
 type PaymentMiddleware struct {
-	shared.Responder
+	utils.Handler
 	paymSvc payment.PaymentService
 }
 
@@ -21,7 +21,7 @@ func NewPaymentMiddleware(
 }
 
 func (m *PaymentMiddleware) CustomerIDRequired(c *fiber.Ctx) error {
-	ud, ok := c.Locals("user-data").(*auth.Claims)
+	ud, ok := c.Locals(utils.LocalUserData).(*auth.Claims)
 
 	if !ok {
 		return m.RespErr(c, 500, "parsing user claims error")
@@ -33,7 +33,7 @@ func (m *PaymentMiddleware) CustomerIDRequired(c *fiber.Ctx) error {
 		return m.RespErr(c, 500, "error getting customer id", err.Error())
 	}
 
-	c.Locals("customer-id", cusID)
+	c.Locals(utils.LocalCustomerID, cusID)
 
 	return c.Next()
 }

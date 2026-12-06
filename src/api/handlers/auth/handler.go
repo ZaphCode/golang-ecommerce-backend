@@ -1,15 +1,15 @@
 package auth
 
 import (
-	"github.com/ZaphCode/clean-arch/src/api/shared"
 	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/ZaphCode/clean-arch/src/services/auth"
 	"github.com/ZaphCode/clean-arch/src/services/email"
 	"github.com/ZaphCode/clean-arch/src/services/validation"
+	"github.com/ZaphCode/clean-arch/src/utils"
 )
 
 type AuthHandler struct {
-	shared.Responder
+	utils.Handler
 	usrSvc   domain.UserService
 	emailSvc email.EmailService
 	jwtSvc   auth.JWTService

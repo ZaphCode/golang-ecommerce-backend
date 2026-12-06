@@ -1,6 +1,9 @@
 package card
 
-import "github.com/gofiber/fiber/v2"
+import (
+	"github.com/ZaphCode/clean-arch/src/utils"
+	"github.com/gofiber/fiber/v2"
+)
 
 // * Remove card handler
 // @Summary      Remove card
@@ -14,7 +17,7 @@ import "github.com/gofiber/fiber/v2"
 // @Failure      500  {object}  dtos.DetailRespErrDTO
 // @Router       /card/list [delete]
 func (h *CardHandler) RemoveUserCard(c *fiber.Ctx) error {
-	cusID, ok := c.Locals("customer-id").(string)
+	cusID, ok := c.Locals(utils.LocalCustomerID).(string)
 
 	if !ok {
 		return h.RespErr(c, 500, "internal server error", "something went wrong")

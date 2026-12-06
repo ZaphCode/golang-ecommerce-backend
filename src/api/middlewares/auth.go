@@ -2,14 +2,14 @@ package middlewares
 
 import (
 	"github.com/ZaphCode/clean-arch/config"
-	"github.com/ZaphCode/clean-arch/src/api/shared"
 	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/ZaphCode/clean-arch/src/services/auth"
+	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/gofiber/fiber/v2"
 )
 
 type AuthMiddleware struct {
-	shared.Responder
+	utils.Handler
 	jwtSvc auth.JWTService
 }
 
@@ -32,14 +32,14 @@ func (m *AuthMiddleware) AuthRequired(c *fiber.Ctx) error {
 		return m.RespErr(c, 401, "invalid token", err.Error())
 	}
 
-	c.Locals("user-data", claims)
+	c.Locals(utils.LocalUserData, claims)
 
 	return c.Next()
 }
 
 func (m *AuthMiddleware) RoleRequired(role string) fiber.Handler {
 	return func(c *fiber.Ctx) error {
-		ud, ok := c.Locals("user-data").(*auth.Claims)
+		ud, ok := c.Locals(utils.LocalUserData).(*auth.Claims)
 
 		if !ok {
 			return m.RespErr(c, 500, "internal server error")

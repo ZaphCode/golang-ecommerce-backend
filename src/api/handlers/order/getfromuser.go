@@ -2,6 +2,7 @@ package order
 
 import (
 	"github.com/ZaphCode/clean-arch/src/services/auth"
+	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -17,7 +18,7 @@ import (
 // @Failure      500  {object}  dtos.DetailRespErrDTO
 // @Router       /order/list [get]
 func (h *OrderHandler) GetOrders(c *fiber.Ctx) error {
-	ud, ok := c.Locals("user-data").(*auth.Claims)
+	ud, ok := c.Locals(utils.LocalUserData).(*auth.Claims)
 
 	if !ok {
 		return h.RespErr(c, 500, "internal server error", "something went wrong")

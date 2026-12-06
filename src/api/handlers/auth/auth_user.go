@@ -2,6 +2,7 @@ package auth
 
 import (
 	"github.com/ZaphCode/clean-arch/src/services/auth"
+	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -18,7 +19,7 @@ import (
 // @Failure      500  {object}  dtos.RespErrDTO
 // @Router       /auth/me [get]
 func (h *AuthHandler) GetAuthUser(c *fiber.Ctx) error {
-	ud, ok := c.Locals("user-data").(*auth.Claims)
+	ud, ok := c.Locals(utils.LocalUserData).(*auth.Claims)
 
 	if !ok {
 		return h.RespErr(c, 500, "internal server error")

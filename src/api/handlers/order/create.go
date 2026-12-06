@@ -25,8 +25,8 @@ import (
 // @Failure      400  {object}  dtos.ValidationRespErrDTO
 // @Router       /order/new [post]
 func (h *OrderHandler) CreateOrder(c *fiber.Ctx) error {
-	usrData, ok1 := c.Locals("user-data").(*auth.Claims)
-	cusID, ok2 := c.Locals("customer-id").(string)
+	usrData, ok1 := c.Locals(utils.LocalUserData).(*auth.Claims)
+	cusID, ok2 := c.Locals(utils.LocalCustomerID).(string)
 
 	if !ok1 || !ok2 {
 		return h.RespErr(c, 500, "internal server error", "something went wrong")

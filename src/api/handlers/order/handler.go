@@ -1,14 +1,14 @@
 package order
 
 import (
-	"github.com/ZaphCode/clean-arch/src/api/shared"
 	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/ZaphCode/clean-arch/src/services/payment"
 	"github.com/ZaphCode/clean-arch/src/services/validation"
+	"github.com/ZaphCode/clean-arch/src/utils"
 )
 
 type OrderHandler struct {
-	shared.Responder
+	utils.Handler
 	usrSvc  domain.UserService
 	ordSvc  domain.OrderService
 	pmSvc   payment.PaymentService

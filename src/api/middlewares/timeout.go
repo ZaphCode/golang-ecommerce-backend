@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/ZaphCode/clean-arch/src/api/shared"
+	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -17,7 +17,7 @@ import (
 // If the deadline was exceeded, the response is replaced by a 504 so the client
 // gets a consistent error no matter how the handler reported the failure.
 func RequestTimeout(d time.Duration) fiber.Handler {
-	responder := shared.Responder{}
+	h := utils.Handler{}
 
 	return func(c *fiber.Ctx) error {
 		ctx, cancel := context.WithTimeout(c.UserContext(), d)
@@ -28,7 +28,7 @@ func RequestTimeout(d time.Duration) fiber.Handler {
 		err := c.Next()
 
 		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
-			return responder.RespErr(c, fiber.StatusGatewayTimeout,
+			return h.RespErr(c, fiber.StatusGatewayTimeout,
 				"request timeout",
 				"the request took longer than "+d.String(),
 			)
