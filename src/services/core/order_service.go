@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/ZaphCode/clean-arch/src/domain"
-	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/google/uuid"
 )
 
@@ -39,7 +38,7 @@ func (s *orderService) Create(ord *domain.Order) error {
 	}
 
 	ord.ID = ID
-	ord.Status = utils.StatusProcessing
+	ord.Status = domain.StatusProcessing
 	ord.CreatedAt = time.Now().Unix()
 	ord.UpdatedAt = time.Now().Unix()
 

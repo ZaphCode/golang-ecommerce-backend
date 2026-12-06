@@ -1,64 +1,91 @@
-package shared
+package firebase
 
 import (
+	"context"
+	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"testing"
 	"time"
 
-	"github.com/ZaphCode/clean-arch/src/domain"
+	"github.com/ZaphCode/clean-arch/config"
 	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/suite"
 )
 
-type MemoryRepoSuite struct {
+type FirestoreRepoSuite struct {
 	suite.Suite
-	repo *MemoryRepo[domain.ExampleModel]
+	repo *FirestoreRepo[utils.ExampleModel]
 }
 
 //* Main
 
-func TestMemoryRepoSuite(t *testing.T) {
-	suite.Run(t, new(MemoryRepoSuite))
+func TestFirestoreRepoSuite(t *testing.T) {
+	suite.Run(t, new(FirestoreRepoSuite))
 }
 
 //* ------- Life Cycle ------------------
 
-func (s *MemoryRepoSuite) SetupSuite() {
+func (s *FirestoreRepoSuite) SetupSuite() {
 	s.T().Log("----------- Init setup! -----------")
 
-	s.repo = NewMemoryRepo(
-		utils.NewSyncMap[uuid.UUID, domain.ExampleModel](),
-	)
+	config.MustLoadConfig("./../../../config")
+	config.MustLoadFirebaseConfig("./../../../config")
+
+	client := GetFirestoreClient(config.GetFirebaseApp())
+
+	s.repo = NewFirestoreRepo[utils.ExampleModel](client, "example", "model")
 }
 
-func (s *MemoryRepoSuite) SetupTest() {
-	s.NoError(s.repo.Save(m1), "should create the model 1")
-	s.NoError(s.repo.Save(m2), "should create the model 2")
+func (s *FirestoreRepoSuite) TearDownSuite() {
+	s.T().Log("----------- Clean up suite! -----------")
+
+	s.NoError(s.repo.clear(), "error deleting all this")
 }
 
-func (s *MemoryRepoSuite) TearDownTest() {
-	s.repo.clear()
+func (s *FirestoreRepoSuite) SetupTest() {
+	s.Require().NoError(s.repo.Save(utils.ExampleModel1), "saving model 1 error")
+	s.Require().NoError(s.repo.Save(utils.ExampleModel2), "saving model 2 error")
 }
 
-func (s *MemoryRepoSuite) BeforeTest(suiteName, testName string) {
-	if testName == "TestMemoryRepo_Remove" {
-		s.NoError(s.repo.Save(m3), "error creating model 3")
+func (s *FirestoreRepoSuite) TearDownTest() {
+	s.NoError(s.repo.clear(), "error deleting all this")
+}
+
+func (s *FirestoreRepoSuite) BeforeTest(suiteName, testName string) {
+	if testName == "TestFirestoreRepo_Remove" {
+		s.Require().NoError(s.repo.Save(utils.ExampleModel3), "error creating model 3")
+	}
+
+	// Inserting invalid model to firestore to corrupt model
+
+	if testName == "TestFirestoreRepo_FindByID" {
+		ref := s.repo.Client.Collection(s.repo.CollName).Doc(utils.ExampleModel3.ID.String())
+
+		_, err := ref.Create(context.TODO(), struct {
+			CreatedAt string
+			Counter   uint16
+			Name      bool
+		}{"Maritin tin tin", 25, true})
+
+		if err != nil {
+			s.FailNow(err.Error())
+		}
 	}
 }
 
-//* ------ All tests --------------------
+//* --------- Actual Test ---------------------
 
-func (s *MemoryRepoSuite) TestMemoryRepo_Save() {
+func (s *FirestoreRepoSuite) TestFirestoreRepo_Save() {
 	testCases := []struct {
 		desc      string
 		expectErr bool
-		input     *domain.ExampleModel
+		input     *utils.ExampleModel
 	}{
 		{
 			desc:      "normal saving",
 			expectErr: false,
-			input: &domain.ExampleModel{
-				Model: domain.Model{
+			input: &utils.ExampleModel{
+				Model: base.Model{
 					ID:        uuid.New(),
 					CreatedAt: time.Now().Unix(),
 					UpdatedAt: time.Now().Unix(),
@@ -73,7 +100,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_Save() {
 		{
 			desc:      "model that already exists",
 			expectErr: true,
-			input:     m1,
+			input:     utils.ExampleModel1,
 		},
 		{
 			desc:      "nil model",
@@ -92,7 +119,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_Save() {
 	}
 }
 
-func (s *MemoryRepoSuite) TestMemoryRepo_Find() {
+func (s *FirestoreRepoSuite) TestFirestoreRepo_Find() {
 	d, err := s.repo.Find()
 
 	s.NoError(err, "should not be error")
@@ -100,7 +127,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_Find() {
 	utils.PrettyPrintTesting(s.T(), d)
 }
 
-func (s *MemoryRepoSuite) TestMemoryRepo_FindByID() {
+func (s *FirestoreRepoSuite) TestFirestoreRepo_FindByID() {
 	testCases := []struct {
 		desc     string
 		id       uuid.UUID
@@ -115,9 +142,15 @@ func (s *MemoryRepoSuite) TestMemoryRepo_FindByID() {
 		},
 		{
 			desc:     "model that exists",
-			id:       m2.ID,
+			id:       utils.ExampleModel2.ID,
 			wantErr:  false,
 			wantUser: true,
+		},
+		{
+			desc:     "corrupted model",
+			id:       utils.ExampleModel3.ID,
+			wantErr:  true,
+			wantUser: false,
 		},
 	}
 	for i, tC := range testCases {
@@ -134,7 +167,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_FindByID() {
 	}
 }
 
-func (s *MemoryRepoSuite) TestMemoryRepo_FindByField() {
+func (s *FirestoreRepoSuite) TestFirestoreRepo_FindByField() {
 	testCases := []struct {
 		desc      string
 		wantErr   bool
@@ -192,7 +225,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_FindByField() {
 	}
 }
 
-func (s *MemoryRepoSuite) TestMemoryRepo_FindWhere() {
+func (s *FirestoreRepoSuite) TestFirestoreRepo_FindWhere() {
 	testCases := []struct {
 		desc       string
 		field      string
@@ -207,7 +240,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_FindWhere() {
 			cond:       "==",
 			val:        "model 1",
 			wantErr:    false,
-			wantModels: true, // [m1]
+			wantModels: true, // [utils.ExampleModel1]
 		},
 		{
 			desc:       "Proper work: both models",
@@ -215,7 +248,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_FindWhere() {
 			cond:       "==",
 			val:        143,
 			wantErr:    false,
-			wantModels: true, // [m1, m2]
+			wantModels: true, // [utils.ExampleModel1, utils.ExampleModel2]
 		},
 		{
 			desc:       "Unexisting field",
@@ -258,22 +291,22 @@ func (s *MemoryRepoSuite) TestMemoryRepo_FindWhere() {
 	}
 }
 
-func (s *MemoryRepoSuite) TestMemoryRepo_Update() {
+func (s *FirestoreRepoSuite) TestFirestoreRepo_Update() {
 	testCases := []struct {
 		desc      string
 		id        uuid.UUID
 		expectErr bool
-		input     domain.UpdateFields
+		input     base.UpdateFields
 	}{
 		{
 			desc:      "model that doest't exist",
 			id:        uuid.New(),
 			expectErr: true,
-			input:     domain.UpdateFields{"Name": "model updated"},
+			input:     base.UpdateFields{"Name": "model updated"},
 		},
 		{
 			desc:      "nil model",
-			id:        m1.ID,
+			id:        utils.ExampleModel1.ID,
 			expectErr: true,
 			input:     nil,
 		},
@@ -288,7 +321,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_Update() {
 	}
 }
 
-func (s *MemoryRepoSuite) TestMemoryRepo_UpdateField() {
+func (s *FirestoreRepoSuite) TestFirestoreRepo_UpdateField() {
 	testCases := []struct {
 		desc      string
 		id        uuid.UUID
@@ -298,7 +331,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_UpdateField() {
 	}{
 		{
 			desc:      "proper work",
-			id:        m1.ID,
+			id:        utils.ExampleModel1.ID,
 			expectErr: false,
 			field:     "Name",
 			val:       "tomas",
@@ -312,14 +345,14 @@ func (s *MemoryRepoSuite) TestMemoryRepo_UpdateField() {
 		},
 		{
 			desc:      "field that does'nt exist",
-			id:        m2.ID,
+			id:        utils.ExampleModel2.ID,
 			expectErr: true,
 			field:     "Email",
 			val:       "tomas@gmail.com",
 		},
 		{
 			desc:      "invalid val type",
-			id:        m1.ID,
+			id:        utils.ExampleModel1.ID,
 			expectErr: true,
 			field:     "Num",
 			val:       "random mesage",
@@ -339,7 +372,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_UpdateField() {
 	}
 }
 
-func (s *MemoryRepoSuite) TestMemoryRepo_Remove() {
+func (s *FirestoreRepoSuite) TestFirestoreRepo_Remove() {
 	testCases := []struct {
 		desc    string
 		id      uuid.UUID
@@ -352,7 +385,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_Remove() {
 		},
 		{
 			desc:    "remove existing object",
-			id:      m3.ID,
+			id:      utils.ExampleModel3.ID,
 			wantErr: false,
 		},
 	}

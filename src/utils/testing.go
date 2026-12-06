@@ -1,6 +1,7 @@
 package utils
 
 import (
+	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"time"
 
 	"github.com/ZaphCode/clean-arch/src/domain"
@@ -10,7 +11,7 @@ import (
 //* Users
 
 var UserAdmin = domain.User{
-	Model: domain.Model{
+	Model: base.Model{
 		ID:        uuid.MustParse("e44ef83a-a1c7-11ed-a865-7e82d40d4740"),
 		CreatedAt: time.Now().Unix(),
 		UpdatedAt: time.Now().Unix(),
@@ -19,14 +20,14 @@ var UserAdmin = domain.User{
 	Username:      "Zaphkiel",
 	Email:         "zaph@fapi.com",
 	Password:      "$2a$10$D/cBZACDWfS4r910QhyIhucC/IKKD.4ilevC44j2CozjW0fscNBaG",
-	Role:          AdminRole,
+	Role:          domain.AdminRole,
 	VerifiedEmail: true,
 	ImageUrl:      "https://i.etsystatic.com/15149849/r/il/16852c/2126930485/il_570xN.2126930485_oub4.jpg",
 	Age:           19,
 }
 
 var UserExp1 = domain.User{
-	Model: domain.Model{
+	Model: base.Model{
 		ID:        uuid.MustParse("6ac802ef-4c9e-4c03-8271-7abb13c5318b"),
 		CreatedAt: time.Now().Unix(),
 		UpdatedAt: time.Now().Unix(),
@@ -35,14 +36,14 @@ var UserExp1 = domain.User{
 	Username:      "John Doe",
 	Email:         "john@testing.com",
 	Password:      "$2a$10$0W5T1cZiUrBc8xJCViVh2.BYE7oMXuE8ogfXjDjbu4KRg4GiQqgeS",
-	Role:          UserRole,
+	Role:          domain.UserRole,
 	VerifiedEmail: true,
 	ImageUrl:      "https://i.etsystatic.com/15149849/r/il/16852c/2126930485/il_570xN.2126930485_oub4.jpg",
 	Age:           20,
 }
 
 var UserExp2 = domain.User{
-	Model: domain.Model{
+	Model: base.Model{
 		ID:        uuid.MustParse("4657dbe5-a4ab-4cf0-94fc-58122b3a71d4"),
 		CreatedAt: time.Now().Unix(),
 		UpdatedAt: time.Now().Unix(),
@@ -51,7 +52,7 @@ var UserExp2 = domain.User{
 	Username:      "Foo Bar",
 	Email:         "foo@testing.com",
 	Password:      "$2a$10$0W5T1cZiUrBc8xJCViVh2.BYE7oMXuE8ogfXjDjbu4KRg4GiQqgeS",
-	Role:          ModeratorRole,
+	Role:          domain.ModeratorRole,
 	VerifiedEmail: true,
 	ImageUrl:      "https://i.etsystatic.com/15149849/r/il/16852c/2126930485/il_570xN.2126930485_oub4.jpg",
 	Age:           23,
@@ -60,7 +61,7 @@ var UserExp2 = domain.User{
 //* Categories
 
 var CategoryExp1 = domain.Category{
-	Model: domain.Model{
+	Model: base.Model{
 		ID:        uuid.MustParse("05f2fad6-e109-410c-aab4-792ac524414b"),
 		CreatedAt: time.Now().Unix(),
 		UpdatedAt: time.Now().Unix(),
@@ -69,7 +70,7 @@ var CategoryExp1 = domain.Category{
 }
 
 var CategoryExp2 = domain.Category{
-	Model: domain.Model{
+	Model: base.Model{
 		ID:        uuid.MustParse("5837ba7e-30e5-4ced-b5a6-d437bff7deee"),
 		CreatedAt: time.Now().Unix(),
 		UpdatedAt: time.Now().Unix(),
@@ -78,7 +79,7 @@ var CategoryExp2 = domain.Category{
 }
 
 var CategoryExp3 = domain.Category{
-	Model: domain.Model{
+	Model: base.Model{
 		ID:        uuid.MustParse("be17f397-d069-403f-ae0c-8f6c65b12415"),
 		CreatedAt: time.Now().Unix(),
 		UpdatedAt: time.Now().Unix(),
@@ -89,7 +90,7 @@ var CategoryExp3 = domain.Category{
 //* Products
 
 var ProductExp1 = domain.Product{
-	Model: domain.Model{
+	Model: base.Model{
 		ID:        uuid.MustParse("9964ac5b-ba6d-4b46-84c3-70889137674d"),
 		CreatedAt: time.Now().Add(time.Hour * 4).Unix(),
 		UpdatedAt: time.Now().Add(time.Hour * 4).Unix(),
@@ -105,7 +106,7 @@ var ProductExp1 = domain.Product{
 }
 
 var ProductExp2 = domain.Product{
-	Model: domain.Model{
+	Model: base.Model{
 		ID:        uuid.MustParse("3582d8ea-44c8-4bcd-a08b-c773783d5493"),
 		CreatedAt: time.Now().Add(time.Hour * 24).Unix(),
 		UpdatedAt: time.Now().Add(time.Hour * 24).Unix(),
@@ -121,7 +122,7 @@ var ProductExp2 = domain.Product{
 }
 
 var ProductExpToDev1 = domain.Product{
-	Model: domain.Model{
+	Model: base.Model{
 		ID:        uuid.MustParse("3480c083-a8ec-11ed-9883-5266b0bd59ca"),
 		CreatedAt: time.Now().Add(time.Hour * 24).Unix(),
 		UpdatedAt: time.Now().Add(time.Hour * 24).Unix(),
@@ -139,7 +140,7 @@ var ProductExpToDev1 = domain.Product{
 }
 
 var ProductExpToDev2 = domain.Product{
-	Model: domain.Model{
+	Model: base.Model{
 		ID:        uuid.MustParse("2229674a-00cc-4846-8f71-4b28b6e246db"),
 		CreatedAt: time.Now().Add(time.Hour * 24).Unix(),
 		UpdatedAt: time.Now().Add(time.Hour * 24).Unix(),
@@ -158,7 +159,7 @@ var ProductExpToDev2 = domain.Product{
 }
 
 var ProductExpToDev3 = domain.Product{
-	Model: domain.Model{
+	Model: base.Model{
 		ID:        uuid.MustParse("1119674a-00cc-4846-8f71-4b28b6e246da"),
 		CreatedAt: time.Now().Add(time.Hour * 24).Unix(),
 		UpdatedAt: time.Now().Add(time.Hour * 24).Unix(),
@@ -179,7 +180,7 @@ var ProductExpToDev3 = domain.Product{
 //* Addresses
 
 var AddrExp1 = domain.Address{
-	Model: domain.Model{
+	Model: base.Model{
 		ID:        uuid.MustParse("f54e460a-0a6d-4462-b177-da36b524c0cb"),
 		CreatedAt: time.Now().Unix(),
 		UpdatedAt: time.Now().Unix(),
@@ -195,7 +196,7 @@ var AddrExp1 = domain.Address{
 }
 
 var AddrExp2 = domain.Address{
-	Model: domain.Model{
+	Model: base.Model{
 		ID:        uuid.MustParse("d10d5c0d-875b-41e4-a205-14f9eb3ac4a9"),
 		CreatedAt: time.Now().Unix(),
 		UpdatedAt: time.Now().Unix(),
@@ -208,4 +209,51 @@ var AddrExp2 = domain.Address{
 	Line1:      "Calle Ballena",
 	Line2:      "Calle Pargo",
 	State:      "Baja California Sur",
+}
+
+//* Generic example model (used by repository/sync tests)
+
+type ExampleModel struct {
+	base.Model
+	Name  string   `json:"name"`
+	Tags  []string `json:"tags"`
+	Check bool     `json:"check"`
+	Num   int      `json:"num"`
+	Float float64  `json:"float"`
+}
+
+var ExampleModel1 = &ExampleModel{
+	Model: base.Model{
+		ID:        uuid.MustParse("1551f9f0-825a-438c-9307-90cbc0bd5d63"),
+		CreatedAt: time.Now().Unix(),
+		UpdatedAt: time.Now().Unix(),
+	},
+	Name:  "model 1",
+	Tags:  []string{"A", "B", "C"},
+	Check: true,
+	Num:   143,
+	Float: 42.5,
+}
+
+var ExampleModel2 = &ExampleModel{
+	Model: base.Model{
+		ID:        uuid.MustParse("9f44a912-40f6-4ca6-b672-4911e3453443"),
+		CreatedAt: time.Now().Unix(),
+		UpdatedAt: time.Now().Unix(),
+	},
+	Name:  "model 2",
+	Check: true,
+	Num:   143,
+	Float: 42.5,
+}
+
+var ExampleModel3 = &ExampleModel{
+	Model: base.Model{
+		ID:        uuid.MustParse("aa1a624e-555a-4b08-8bb4-3ed5aca074d7"),
+		CreatedAt: time.Now().Unix(),
+		UpdatedAt: time.Now().Unix(),
+	},
+	Name:  "model 3",
+	Num:   69,
+	Float: 33.33,
 }

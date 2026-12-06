@@ -2,10 +2,10 @@ package core
 
 import (
 	"fmt"
+	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"time"
 
 	"github.com/ZaphCode/clean-arch/src/domain"
-	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 )
@@ -53,7 +53,7 @@ func (s *userService) Create(user *domain.User) error {
 	}
 
 	if user.Role == "" {
-		user.Role = utils.UserRole
+		user.Role = domain.UserRole
 	}
 
 	if user.ImageUrl == "" {
@@ -141,7 +141,7 @@ func (s *userService) UpdatePassword(ID uuid.UUID, password string) error {
 	return s.usrRepo.UpdateField(ID, "Password", string(hash))
 }
 
-func (s *userService) Update(ID uuid.UUID, uf domain.UpdateFields) error {
+func (s *userService) Update(ID uuid.UUID, uf base.UpdateFields) error {
 	delete(uf, "Email")
 	delete(uf, "Model")
 	return s.usrRepo.Update(ID, uf)

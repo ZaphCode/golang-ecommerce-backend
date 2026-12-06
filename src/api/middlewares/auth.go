@@ -3,8 +3,8 @@ package middlewares
 import (
 	"github.com/ZaphCode/clean-arch/config"
 	"github.com/ZaphCode/clean-arch/src/api/shared"
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/ZaphCode/clean-arch/src/services/auth"
-	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -45,7 +45,7 @@ func (m *AuthMiddleware) RoleRequired(role string) fiber.Handler {
 			return m.RespErr(c, 500, "internal server error")
 		}
 
-		if ud.Role == role || ud.Role == utils.AdminRole {
+		if ud.Role == role || ud.Role == domain.AdminRole {
 			return c.Next()
 		}
 

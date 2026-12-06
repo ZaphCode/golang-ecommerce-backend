@@ -1,13 +1,14 @@
 package domain
 
 import (
+	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"github.com/google/uuid"
 )
 
 //* Model
 
 type Address struct {
-	Model
+	base.Model
 	UserID     uuid.UUID `json:"user_id"`
 	Name       string    `json:"name"`
 	City       string    `json:"city"`
@@ -24,7 +25,7 @@ type AddressService interface {
 	Create(addr *Address) error
 	GetAll() ([]Address, error)
 	GetByID(addrID uuid.UUID) (*Address, error)
-	Update(addrID, usrID uuid.UUID, uf UpdateFields) error
+	Update(addrID, usrID uuid.UUID, uf base.UpdateFields) error
 	Delete(addrID, usrID uuid.UUID) error
 	GetAllByUserID(usrID uuid.UUID) ([]Address, error)
 }
@@ -32,6 +33,6 @@ type AddressService interface {
 //* Repository
 
 type AddressRepository interface {
-	RepositoryCrudOperations[Address]
+	base.RepoCRUD[Address]
 	FindWhere(fld, cond string, val interface{}) ([]Address, error)
 }

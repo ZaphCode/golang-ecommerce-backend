@@ -25,3 +25,15 @@ type Claims struct {
 	ID   uuid.UUID `json:"id"`
 	Role string    `json:"role"`
 }
+
+//* OAuth providers
+
+const (
+	GoogleProvider  = "google"
+	DiscordProvider = "discord"
+	GithubProvider  = "github"
+)
+
+func GetOAuthProviders() []string {
+	return []string{GoogleProvider, DiscordProvider, GithubProvider}
+}

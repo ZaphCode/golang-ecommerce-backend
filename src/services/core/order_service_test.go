@@ -1,6 +1,7 @@
 package core
 
 import (
+	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"testing"
 
 	"github.com/ZaphCode/clean-arch/src/domain"
@@ -51,10 +52,10 @@ func (s *OrderServiceSuite) TestGetDetailedByID() {
 	owner := uuid.New()
 
 	// Points to an existing address and product.
-	complete := domain.Order{Model: domain.Model{ID: uuid.New()}, UserID: owner, AddressID: utils.AddrExp1.ID,
+	complete := domain.Order{Model: base.Model{ID: uuid.New()}, UserID: owner, AddressID: utils.AddrExp1.ID,
 		Products: []domain.OrderProduct{{ID: utils.ProductExp1.ID, Quantity: 1}}}
 	// Points to an address and a product that no longer exist.
-	orphan := domain.Order{Model: domain.Model{ID: uuid.New()}, UserID: owner, AddressID: uuid.New(),
+	orphan := domain.Order{Model: base.Model{ID: uuid.New()}, UserID: owner, AddressID: uuid.New(),
 		Products: []domain.OrderProduct{{ID: utils.ProductExp1.ID, Quantity: 1}, {ID: uuid.New(), Quantity: 2}}}
 
 	s.Require().NoError(ordRepo.Save(&complete))

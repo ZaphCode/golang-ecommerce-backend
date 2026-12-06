@@ -4,7 +4,12 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/google/uuid"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"golang.org/x/crypto/bcrypt"
+
+	"github.com/ZaphCode/clean-arch/src/domain"
 )
 
 func TestItemInSlice(t *testing.T) {
@@ -37,15 +42,15 @@ func TestItemInSlice(t *testing.T) {
 			name: "ivalid provider",
 			args: args[string]{
 				a:    "uwu",
-				list: GetOAuthProviders(),
+				list: []string{"google", "discord", "github"},
 			},
 			want: false,
 		},
 		{
 			name: "valid role",
 			args: args[string]{
-				a:    UserRole,
-				list: GetUserRoles(),
+				a:    domain.UserRole,
+				list: domain.GetUserRoles(),
 			},
 			want: true,
 		},
@@ -58,6 +63,59 @@ func TestItemInSlice(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestRandomString(t *testing.T) {
+	testCases := []struct {
+		desc string
+		l    int
+	}{
+		{
+			desc: "20 characters length",
+			l:    20,
+		},
+		{
+			desc: "10 characters length",
+			l:    10,
+		},
+		{
+			desc: "15 characters length",
+			l:    15,
+		},
+	}
+	for i, tC := range testCases {
+		tC = testCases[i]
+		t.Run(tC.desc, func(t *testing.T) {
+			rs := RandomString(tC.l)
+
+			require.Equal(t, tC.l, len(rs), "invalid length")
+
+			t.Log(rs)
+		})
+	}
+}
+
+func TestGenerateUUID(t *testing.T) {
+	ids := "\n\n"
+
+	for i := 0; i < 5; i++ {
+		assert.NotPanics(t, func() {
+			id := uuid.New()
+			ids += " - " + id.String() + "\n"
+		}, "some uuid fail")
+	}
+
+	t.Log(ids)
+}
+
+func TestGenerateHashPassword(t *testing.T) {
+	password := "password1234"
+
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+
+	assert.NoError(t, err, "should be nil")
+
+	t.Logf("\n\n - %s\n\n", string(hash))
 }
 
 func TestGetStructFields(t *testing.T) {
@@ -158,36 +216,6 @@ func TestGetStructFields(t *testing.T) {
 			r.Equal(tt.wantErr, (err != nil), "expect err fail")
 
 			r.Equalf(tt.want, got, "GetStructFields() = %v, want %v", got, tt.want)
-		})
-	}
-}
-
-func TestRandomString(t *testing.T) {
-	testCases := []struct {
-		desc string
-		l    int
-	}{
-		{
-			desc: "20 characters length",
-			l:    20,
-		},
-		{
-			desc: "10 characters length",
-			l:    10,
-		},
-		{
-			desc: "15 characters length",
-			l:    15,
-		},
-	}
-	for i, tC := range testCases {
-		tC = testCases[i]
-		t.Run(tC.desc, func(t *testing.T) {
-			rs := RandomString(tC.l)
-
-			require.Equal(t, tC.l, len(rs), "invalid length")
-
-			t.Log(rs)
 		})
 	}
 }

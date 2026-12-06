@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"time"
 
 	"github.com/ZaphCode/clean-arch/src/domain"
@@ -77,7 +78,7 @@ func (s *prodService) GetByCategory(c string) ([]domain.Product, error) {
 	return s.prodRepo.FindWhere("Category", "==", c)
 }
 
-func (s *prodService) Update(ID uuid.UUID, uf domain.UpdateFields) error {
+func (s *prodService) Update(ID uuid.UUID, uf base.UpdateFields) error {
 	p, err := s.prodRepo.FindByID(ID)
 
 	if err != nil || p == nil {

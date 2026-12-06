@@ -3,13 +3,13 @@ package user
 import (
 	"cloud.google.com/go/firestore"
 	"github.com/ZaphCode/clean-arch/src/domain"
-	"github.com/ZaphCode/clean-arch/src/repositories/shared"
+	"github.com/ZaphCode/clean-arch/src/utils/firebase"
 )
 
 //* Implementation
 
 type firestoreUserRepo struct {
-	shared.FirestoreRepo[domain.User]
+	firebase.FirestoreRepo[domain.User]
 }
 
 //* Constructor
@@ -19,7 +19,7 @@ func NewFirestoreUserRepository(
 	collName string,
 ) domain.UserRepository {
 	return &firestoreUserRepo{
-		shared.FirestoreRepo[domain.User]{
+		firebase.FirestoreRepo[domain.User]{
 			Client:    client,
 			CollName:  collName,
 			ModelName: "user",

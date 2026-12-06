@@ -1,6 +1,7 @@
 package core
 
 import (
+	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"testing"
 
 	"github.com/ZaphCode/clean-arch/src/domain"
@@ -208,7 +209,7 @@ func (s *ProductServiceSuite) TestProductService_Update() {
 	testCases := []struct {
 		desc         string
 		id           uuid.UUID
-		uf           domain.UpdateFields
+		uf           base.UpdateFields
 		wantErr      bool
 		validationFn func()
 	}{
@@ -216,7 +217,7 @@ func (s *ProductServiceSuite) TestProductService_Update() {
 			desc:    "prod not found",
 			wantErr: true,
 			id:      uuid.New(),
-			uf:      domain.UpdateFields{},
+			uf:      base.UpdateFields{},
 		},
 		{
 			desc:    "nil update fields",
@@ -228,7 +229,7 @@ func (s *ProductServiceSuite) TestProductService_Update() {
 			desc:    "invalid category",
 			wantErr: true,
 			id:      utils.ProductExp2.ID,
-			uf: domain.UpdateFields{
+			uf: base.UpdateFields{
 				"Category": "osos maduros",
 				"Price":    2467,
 			},
@@ -237,7 +238,7 @@ func (s *ProductServiceSuite) TestProductService_Update() {
 			desc:    "unexciting field",
 			wantErr: true,
 			id:      utils.ProductExp2.ID,
-			uf: domain.UpdateFields{
+			uf: base.UpdateFields{
 				"Price": 2467,
 				"Email": "test@test.com",
 			},
@@ -246,7 +247,7 @@ func (s *ProductServiceSuite) TestProductService_Update() {
 			desc:    "invalid type",
 			wantErr: true,
 			id:      utils.ProductExp2.ID,
-			uf: domain.UpdateFields{
+			uf: base.UpdateFields{
 				"Price": "wakawakeeheh",
 				"Name":  []int{1, 2, 3},
 			},
@@ -255,7 +256,7 @@ func (s *ProductServiceSuite) TestProductService_Update() {
 			desc:    "proper work",
 			wantErr: false,
 			id:      utils.ProductExp2.ID,
-			uf: domain.UpdateFields{
+			uf: base.UpdateFields{
 				"Name":  "Corsair Void Pro masters",
 				"Price": int64(7777),
 			},

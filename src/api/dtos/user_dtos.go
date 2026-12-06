@@ -2,6 +2,7 @@ package dtos
 
 import (
 	"github.com/ZaphCode/clean-arch/src/domain"
+	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/google/uuid"
 )
@@ -47,7 +48,7 @@ type UpdateUserDTO struct {
 	Role          string  `json:"role,omitempty" validate:"omitempty,oneof=user moderator" example:"user"`
 }
 
-func (dto UpdateUserDTO) AdaptToUpdateFields() domain.UpdateFields {
+func (dto UpdateUserDTO) AdaptToUpdateFields() base.UpdateFields {
 	return utils.StructToMap(dto)
 }
 

@@ -2,6 +2,7 @@ package dtos
 
 import (
 	"github.com/ZaphCode/clean-arch/src/domain"
+	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/google/uuid"
 )
@@ -47,6 +48,6 @@ type UpdateProductDTO struct {
 	Available    *bool    `json:"available,omitempty"`
 }
 
-func (dto UpdateProductDTO) AdaptToUpdateFields() domain.UpdateFields {
+func (dto UpdateProductDTO) AdaptToUpdateFields() base.UpdateFields {
 	return utils.StructToMap(dto)
 }

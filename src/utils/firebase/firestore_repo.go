@@ -1,13 +1,14 @@
-package shared
+package firebase
 
 import (
 	"context"
 	"fmt"
 	"time"
 
-	"cloud.google.com/go/firestore"
-	"github.com/ZaphCode/clean-arch/src/domain"
+	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"github.com/ZaphCode/clean-arch/src/utils"
+
+	"cloud.google.com/go/firestore"
 	"github.com/google/uuid"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -15,7 +16,7 @@ import (
 
 //* Firestore generic repo
 
-type FirestoreRepo[T domain.DomainModel] struct {
+type FirestoreRepo[T base.Modelable] struct {
 	Client    *firestore.Client
 	CollName  string
 	ModelName string
@@ -23,7 +24,7 @@ type FirestoreRepo[T domain.DomainModel] struct {
 
 //* Constructor
 
-func NewFirestoreRepo[T domain.DomainModel](
+func NewFirestoreRepo[T base.Modelable](
 	client *firestore.Client,
 	collName string,
 	modelName string,
@@ -68,10 +69,6 @@ func (r *FirestoreRepo[T]) Find() ([]T, error) {
 		var m T
 
 		if err := s.DataTo(&m); err != nil {
-			// v, err := s.DataAt("ID")
-
-			// if err :=
-			// continue
 			return nil, fmt.Errorf("error parsing a %s: %w", r.ModelName, err)
 		}
 
@@ -171,7 +168,7 @@ func (r *FirestoreRepo[T]) FindWhere(fld, cond string, val interface{}) ([]T, er
 	return ms, nil
 }
 
-func (r *FirestoreRepo[T]) Update(ID uuid.UUID, uf domain.UpdateFields) error {
+func (r *FirestoreRepo[T]) Update(ID uuid.UUID, uf base.UpdateFields) error {
 	if uf == nil {
 		return fmt.Errorf("cannot accept nil value")
 	}
@@ -245,5 +242,5 @@ func (r *FirestoreRepo[T]) Remove(ID uuid.UUID) error {
 }
 
 func (r *FirestoreRepo[T]) clear() error {
-	return utils.DeleteFirestoreCollection(r.Client, r.CollName, 5)
+	return DeleteFirestoreCollection(r.Client, r.CollName, 5)
 }

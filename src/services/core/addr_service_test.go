@@ -1,6 +1,7 @@
 package core
 
 import (
+	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"testing"
 
 	"github.com/ZaphCode/clean-arch/src/domain"
@@ -212,7 +213,7 @@ func (s *AddressServiceSuite) TestAddressService_Delete() {
 
 func (s *AddressServiceSuite) TestAddressService_Update() {
 	type args struct {
-		uf     domain.UpdateFields
+		uf     base.UpdateFields
 		addrID uuid.UUID
 		usrID  uuid.UUID
 	}
@@ -226,7 +227,7 @@ func (s *AddressServiceSuite) TestAddressService_Update() {
 			args: args{
 				usrID:  uuid.New(),
 				addrID: uuid.New(),
-				uf:     domain.UpdateFields{},
+				uf:     base.UpdateFields{},
 			},
 			wantErr: true,
 		},
@@ -235,7 +236,7 @@ func (s *AddressServiceSuite) TestAddressService_Update() {
 			args: args{
 				addrID: utils.AddrExp1.ID,
 				usrID:  uuid.New(),
-				uf:     domain.UpdateFields{},
+				uf:     base.UpdateFields{},
 			},
 			wantErr: true,
 		},
@@ -244,7 +245,7 @@ func (s *AddressServiceSuite) TestAddressService_Update() {
 			args: args{
 				addrID: utils.AddrExp1.ID,
 				usrID:  utils.AddrExp1.UserID,
-				uf: domain.UpdateFields{
+				uf: base.UpdateFields{
 					"Name": "Random address",
 				},
 			},

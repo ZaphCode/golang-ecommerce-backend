@@ -49,6 +49,6 @@ type CardDTO struct {
 // 	Last4    string  `json:"last4,omitempty" validate:"omitempty,len=4" example:"1429"`
 // }
 
-// func (dto UpdateCardDTO) AdaptToUpdateFields() (addr domain.UpdateFields) {
+// func (dto UpdateCardDTO) AdaptToUpdateFields() (addr base.UpdateFields) {
 // 	return utils.StructToMap(dto)
 // }

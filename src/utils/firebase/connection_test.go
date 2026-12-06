@@ -1,17 +1,17 @@
-package utils
+package firebase
 
 import (
 	"context"
 	"testing"
 
-	firebase "firebase.google.com/go/v4"
+	fbapp "firebase.google.com/go/v4"
 	"github.com/ZaphCode/clean-arch/config"
 	"github.com/stretchr/testify/suite"
 )
 
 type FirebaseSuite struct {
 	suite.Suite
-	app *firebase.App
+	app *fbapp.App
 }
 
 //* Main
@@ -25,8 +25,8 @@ func TestFirebaseSuite(t *testing.T) {
 func (s *FirebaseSuite) SetupSuite() {
 	s.T().Log("----------- Init setup! -----------")
 
-	config.MustLoadConfig("./../../config")
-	config.MustLoadFirebaseConfig("./../../config")
+	config.MustLoadConfig("./../../../config")
+	config.MustLoadFirebaseConfig("./../../../config")
 
 	s.app = config.GetFirebaseApp()
 }

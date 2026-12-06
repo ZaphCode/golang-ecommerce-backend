@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"time"
 
 	"github.com/ZaphCode/clean-arch/src/domain"
@@ -53,7 +54,7 @@ func (s *addressService) GetByID(ID uuid.UUID) (*domain.Address, error) {
 	return s.addrRepo.FindByID(ID)
 }
 
-func (s *addressService) Update(addrID, usrID uuid.UUID, uf domain.UpdateFields) error {
+func (s *addressService) Update(addrID, usrID uuid.UUID, uf base.UpdateFields) error {
 	if !s.CanMutate(addrID, usrID) {
 		return fmt.Errorf("cannot update that address")
 	}

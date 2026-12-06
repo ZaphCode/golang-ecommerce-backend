@@ -19,6 +19,14 @@ func PTR[T any](v T) *T {
 	return &v
 }
 
+func IsZeroValue(v any) bool {
+	return reflect.DeepEqual(v, reflect.Zero(reflect.TypeOf(v)).Interface())
+}
+
+func IsSameType(a, b any) bool {
+	return reflect.TypeOf(a) == reflect.TypeOf(b)
+}
+
 func RandomString(n int) string {
 	var letters = []rune(
 		"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
@@ -33,7 +41,9 @@ func RandomString(n int) string {
 	return string(s)
 }
 
-func GetStructFields(s interface{}) ([]string, error) {
+// Struct helpers
+
+func GetStructFields(s any) ([]string, error) {
 	if s == nil {
 		return nil, fmt.Errorf("only accepts not nil *structs")
 	}
@@ -55,7 +65,7 @@ func GetStructFields(s interface{}) ([]string, error) {
 	return fields, nil
 }
 
-func GetStructField(strc interface{}, fldName string) (interface{}, error) {
+func GetStructField(strc any, fldName string) (any, error) {
 	v := reflect.ValueOf(strc)
 
 	if v.Kind() == reflect.Ptr {
@@ -79,7 +89,7 @@ func GetStructField(strc interface{}, fldName string) (interface{}, error) {
 	return field.Interface(), nil
 }
 
-func SetStructField(strc interface{}, fldName string, val interface{}) error {
+func SetStructField(strc any, fldName string, val any) error {
 	v := reflect.ValueOf(strc)
 
 	if v.Kind() != reflect.Ptr {
@@ -111,11 +121,7 @@ func SetStructField(strc interface{}, fldName string, val interface{}) error {
 	return nil
 }
 
-func IsSameType(a, b interface{}) bool {
-	return reflect.TypeOf(a) == reflect.TypeOf(b)
-}
-
-func UpdateStructFields(strc interface{}, uf map[string]interface{}) error {
+func UpdateStructFields(strc any, uf map[string]any) error {
 	v := reflect.ValueOf(strc)
 
 	if v.Kind() != reflect.Ptr {
@@ -149,11 +155,7 @@ func UpdateStructFields(strc interface{}, uf map[string]interface{}) error {
 	return nil
 }
 
-func IsZeroValue(v interface{}) bool {
-	return reflect.DeepEqual(v, reflect.Zero(reflect.TypeOf(v)).Interface())
-}
-
-func StructToMap(strc interface{}) map[string]any {
+func StructToMap(strc any) map[string]any {
 	v := reflect.ValueOf(strc)
 
 	if v.Kind() == reflect.Ptr {

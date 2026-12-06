@@ -1,11 +1,11 @@
 package test
 
 import (
+	"github.com/ZaphCode/clean-arch/src/utils"
 	"net/http"
 	"testing"
 
 	"github.com/ZaphCode/clean-arch/src/api/dtos"
-	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/stretchr/testify/suite"
 	//"github.com/stripe/stripe-go/v74"
 	//"github.com/stripe/stripe-go/v74/paymentmethod"

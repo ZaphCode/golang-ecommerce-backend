@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"github.com/ZaphCode/clean-arch/src/utils/firebase"
 	"log"
 	"os"
 
@@ -27,7 +28,6 @@ import (
 	"github.com/ZaphCode/clean-arch/src/services/email"
 	"github.com/ZaphCode/clean-arch/src/services/payment"
 	"github.com/ZaphCode/clean-arch/src/services/validation"
-	"github.com/ZaphCode/clean-arch/src/utils"
 )
 
 func init() {
@@ -84,12 +84,12 @@ func setServerConfiguration(server *api.Server, cfg config.Config) {
 		ordRepo = order.NewJSONOrderRepository("db/orders.json")
 	} else {
 		//* Production
-		client := utils.GetFirestoreClient(config.GetFirebaseApp())
-		userRepo = user.NewFirestoreUserRepository(client, utils.UserColl)
-		prodRepo = product.NewFirestoreProductRepository(client, utils.ProdColl)
-		catRepo = category.NewFirestoreCategoryRepository(client, utils.CategColl)
-		addrRepo = address.NewFirestoreAddressRepository(client, utils.AddrColl)
-		ordRepo = order.NewFirestoreOrderRepository(client, utils.OrderColl)
+		client := firebase.GetFirestoreClient(config.GetFirebaseApp())
+		userRepo = user.NewFirestoreUserRepository(client, firebase.UserColl)
+		prodRepo = product.NewFirestoreProductRepository(client, firebase.ProdColl)
+		catRepo = category.NewFirestoreCategoryRepository(client, firebase.CategColl)
+		addrRepo = address.NewFirestoreAddressRepository(client, firebase.AddrColl)
+		ordRepo = order.NewFirestoreOrderRepository(client, firebase.OrderColl)
 	}
 
 	//* Services

@@ -2,6 +2,7 @@ package dtos
 
 import (
 	"github.com/ZaphCode/clean-arch/src/domain"
+	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/google/uuid"
 )
@@ -45,6 +46,6 @@ type UpdateAddressDTO struct {
 	State      string `json:"state,omitempty" validate:"omitempty,max=40" example:"California"`
 }
 
-func (dto UpdateAddressDTO) AdaptToUpdateFields() (addr domain.UpdateFields) {
+func (dto UpdateAddressDTO) AdaptToUpdateFields() (addr base.UpdateFields) {
 	return utils.StructToMap(dto)
 }

@@ -1,9 +1,9 @@
 package config
 
 import (
+	"github.com/ZaphCode/clean-arch/src/utils"
 	"testing"
 
-	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/stretchr/testify/assert"
 )
 

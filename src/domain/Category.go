@@ -1,13 +1,14 @@
 package domain
 
 import (
+	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"github.com/google/uuid"
 )
 
 //* Model
 
 type Category struct {
-	Model
+	base.Model
 	Name string `json:"name"`
 }
 
@@ -24,9 +25,6 @@ type CategoryService interface {
 //* Repository
 
 type CategoryRepository interface {
-	Find() ([]Category, error)
-	FindByID(ID uuid.UUID) (*Category, error)
+	base.RepoCRUD[Category]
 	FindByField(f string, v any) (*Category, error)
-	Save(c *Category) error
-	Remove(ID uuid.UUID) error
 }

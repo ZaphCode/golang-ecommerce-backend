@@ -1,16 +1,16 @@
-package utils
+package firebase
 
 import (
 	"context"
 	"log"
 
 	"cloud.google.com/go/firestore"
-	firebase "firebase.google.com/go/v4"
+	fbapp "firebase.google.com/go/v4"
 	"firebase.google.com/go/v4/storage"
 	"google.golang.org/api/iterator"
 )
 
-func GetFirestoreClient(app *firebase.App) *firestore.Client {
+func GetFirestoreClient(app *fbapp.App) *firestore.Client {
 	client, err := app.Firestore(context.Background())
 
 	if err != nil || client == nil {
@@ -20,7 +20,7 @@ func GetFirestoreClient(app *firebase.App) *firestore.Client {
 	return client
 }
 
-func GetStorageClient(app *firebase.App) *storage.Client {
+func GetStorageClient(app *fbapp.App) *storage.Client {
 	client, err := app.Storage(context.Background())
 
 	if err != nil || client == nil {

@@ -1,13 +1,14 @@
 package domain
 
 import (
+	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"github.com/google/uuid"
 )
 
 //* Model
 
 type Product struct {
-	Model
+	base.Model
 	Category     string   `json:"category"`
 	Name         string   `json:"name"`
 	Description  string   `json:"description"`
@@ -21,7 +22,7 @@ type Product struct {
 //* Service
 
 type ProductService interface {
-	ServiceCrudOperations[Product]
+	base.ServiceCRUD[Product]
 	CalculateTotalPrice(ops []OrderProduct) (int64, error)
 	GetLatestProds(lim ...int) ([]Product, error)
 	GetByTags(tags ...string) ([]Product, error)
@@ -32,7 +33,7 @@ type ProductService interface {
 //* Repository
 
 type ProductRepository interface {
-	RepositoryCrudOperations[Product]
+	base.RepoCRUD[Product]
 	FindOrderBy(field string, ord string) ([]Product, error)
 	FindWhere(field string, cond string, val any) ([]Product, error)
 	UpdateField(ID uuid.UUID, field string, val any) error

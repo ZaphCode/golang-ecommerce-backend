@@ -2,7 +2,6 @@ package dtos
 
 import (
 	"github.com/ZaphCode/clean-arch/src/domain"
-	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/google/uuid"
 )
 
@@ -19,7 +18,7 @@ func (dto NewOrderDTO) AdaptToOrder(price int64, usrid uuid.UUID) domain.Order {
 		PaymentID: dto.PaymentID,
 		Amount:    price,
 		Products:  dto.Products,
-		Status:    utils.StatusPending,
+		Status:    domain.StatusPending,
 		Paid:      false,
 	}
 }

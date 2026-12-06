@@ -21,7 +21,7 @@ import (
 // @Router       /auth/{provider}/url [get]
 func (h *AuthHandler) GetOAuthUrl(c *fiber.Ctx) error {
 	provider := c.Params("provider")
-	providers := utils.GetOAuthProviders()
+	providers := auth.GetOAuthProviders()
 
 	if !utils.ItemInSlice(provider, providers) {
 		return h.RespErr(c, 400, "invalid oauth provider", fmt.Sprintf("The avalible proveders are: %s", strings.Join(providers, ", ")))
@@ -30,11 +30,11 @@ func (h *AuthHandler) GetOAuthUrl(c *fiber.Ctx) error {
 	var oauthSvc auth.OAuthService
 
 	switch provider {
-	case utils.GoogleProvider:
+	case auth.GoogleProvider:
 		oauthSvc = auth.NewGoogleOAuthService()
-	case utils.DiscordProvider:
+	case auth.DiscordProvider:
 		oauthSvc = auth.NewDiscordOAuthService()
-	case utils.GithubProvider:
+	case auth.GithubProvider:
 		oauthSvc = auth.NewGithubOAuthService()
 	}
 

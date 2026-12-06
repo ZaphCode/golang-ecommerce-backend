@@ -28,7 +28,7 @@ import (
 func (h *AuthHandler) SignInWihOAuth(c *fiber.Ctx) error {
 	code := c.Query("code")
 	provider := c.Params("provider")
-	providers := utils.GetOAuthProviders()
+	providers := auth.GetOAuthProviders()
 	cfg := config.Get()
 
 	if code == "" {
@@ -45,11 +45,11 @@ func (h *AuthHandler) SignInWihOAuth(c *fiber.Ctx) error {
 	var oauthSvc auth.OAuthService
 
 	switch provider {
-	case utils.GoogleProvider:
+	case auth.GoogleProvider:
 		oauthSvc = auth.NewGoogleOAuthService()
-	case utils.DiscordProvider:
+	case auth.DiscordProvider:
 		oauthSvc = auth.NewDiscordOAuthService()
-	case utils.GithubProvider:
+	case auth.GithubProvider:
 		oauthSvc = auth.NewGithubOAuthService()
 	}
 

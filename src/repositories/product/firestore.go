@@ -3,16 +3,16 @@ package product
 import (
 	"context"
 	"fmt"
+	"github.com/ZaphCode/clean-arch/src/utils/firebase"
 
 	"cloud.google.com/go/firestore"
 	"github.com/ZaphCode/clean-arch/src/domain"
-	"github.com/ZaphCode/clean-arch/src/repositories/shared"
 )
 
 //* Implementation
 
 type firestoreProductRepo struct {
-	shared.FirestoreRepo[domain.Product]
+	firebase.FirestoreRepo[domain.Product]
 }
 
 //* Constructor
@@ -22,7 +22,7 @@ func NewFirestoreProductRepository(
 	collName string,
 ) domain.ProductRepository {
 	return &firestoreProductRepo{
-		FirestoreRepo: shared.FirestoreRepo[domain.Product]{
+		FirestoreRepo: firebase.FirestoreRepo[domain.Product]{
 			Client:    client,
 			CollName:  collName,
 			ModelName: "product",

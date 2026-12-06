@@ -3,13 +3,13 @@ package address
 import (
 	"cloud.google.com/go/firestore"
 	"github.com/ZaphCode/clean-arch/src/domain"
-	"github.com/ZaphCode/clean-arch/src/repositories/shared"
+	"github.com/ZaphCode/clean-arch/src/utils/firebase"
 )
 
 //* Implementation
 
 type firestoreAddressRepo struct {
-	shared.FirestoreRepo[domain.Address]
+	firebase.FirestoreRepo[domain.Address]
 }
 
 //* Constructor
@@ -19,7 +19,7 @@ func NewFirestoreAddressRepository(
 	collName string,
 ) domain.AddressRepository {
 	return &firestoreAddressRepo{
-		shared.FirestoreRepo[domain.Address]{
+		firebase.FirestoreRepo[domain.Address]{
 			Client:    client,
 			CollName:  collName,
 			ModelName: "address",

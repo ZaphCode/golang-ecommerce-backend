@@ -1,13 +1,14 @@
 package domain
 
 import (
+	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"github.com/google/uuid"
 )
 
 // * Model
 
 type User struct {
-	Model
+	base.Model
 	CustomerID    string `json:"customer_id"`
 	Username      string `json:"username"`
 	Email         string `json:"email"`
@@ -21,7 +22,7 @@ type User struct {
 //* Service
 
 type UserService interface {
-	ServiceCrudOperations[User]
+	base.ServiceCRUD[User]
 	GetByEmail(email string) (*User, error)
 	GetByCredentials(email, pass string) (*User, error)
 	VerifyEmail(ID uuid.UUID) error
@@ -31,7 +32,19 @@ type UserService interface {
 //* Repository
 
 type UserRepository interface {
-	RepositoryCrudOperations[User]
+	base.RepoCRUD[User]
 	FindByField(field string, val any) (*User, error)
 	UpdateField(ID uuid.UUID, field string, val any) error
+}
+
+//* Roles
+
+const (
+	UserRole      = "user"
+	ModeratorRole = "moderator"
+	AdminRole     = "admin"
+)
+
+func GetUserRoles() []string {
+	return []string{UserRole, ModeratorRole, AdminRole}
 }

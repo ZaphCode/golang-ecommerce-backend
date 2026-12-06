@@ -1,13 +1,14 @@
 package domain
 
 import (
+	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"github.com/google/uuid"
 )
 
 //* Model
 
 type Order struct {
-	Model
+	base.Model
 	UserID    uuid.UUID      `json:"user_id"`
 	AddressID uuid.UUID      `json:"address_id"`
 	PaymentID string         `json:"payment_id"`
@@ -50,10 +51,17 @@ type OrderService interface {
 //* Repository
 
 type OrderRepository interface {
-	Save(ord *Order) error
-	Find() ([]Order, error)
+	base.RepoCRUD[Order]
 	FindWhere(field, cond string, val any) ([]Order, error)
-	FindByID(ID uuid.UUID) (*Order, error)
 	UpdateField(ID uuid.UUID, field string, val any) error
-	Remove(ID uuid.UUID) error
 }
+
+//* Status
+
+const (
+	StatusPending    = "pending"
+	StatusProcessing = "processing"
+	StatusCancelled  = "cancelled"
+	StatusShipped    = "shipped"
+	StatusCompleted  = "completed"
+)

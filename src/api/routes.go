@@ -9,7 +9,7 @@ import (
 	productHandler "github.com/ZaphCode/clean-arch/src/api/handlers/product"
 	userHandler "github.com/ZaphCode/clean-arch/src/api/handlers/user"
 	"github.com/ZaphCode/clean-arch/src/api/middlewares"
-	"github.com/ZaphCode/clean-arch/src/utils"
+	"github.com/ZaphCode/clean-arch/src/domain"
 )
 
 func (s *Server) CreateAuthRoutes(
@@ -31,11 +31,11 @@ func (s *Server) CreateUserRoutes(
 	authMdlw *middlewares.AuthMiddleware,
 ) {
 	r := s.app.Group("/api/user")
-	r.Get("/all", authMdlw.AuthRequired, authMdlw.RoleRequired(utils.ModeratorRole), usrHdlr.GetUsers)
-	r.Get("/get/:id", authMdlw.AuthRequired, authMdlw.RoleRequired(utils.ModeratorRole), usrHdlr.GetUser)
-	r.Post("/create", authMdlw.AuthRequired, authMdlw.RoleRequired(utils.AdminRole), usrHdlr.CreateUser)
-	r.Put("/update/:id", authMdlw.AuthRequired, authMdlw.RoleRequired(utils.AdminRole), usrHdlr.UpdateUser)
-	r.Delete("/delete/:id", authMdlw.AuthRequired, authMdlw.RoleRequired(utils.AdminRole), usrHdlr.DeleteUser)
+	r.Get("/all", authMdlw.AuthRequired, authMdlw.RoleRequired(domain.ModeratorRole), usrHdlr.GetUsers)
+	r.Get("/get/:id", authMdlw.AuthRequired, authMdlw.RoleRequired(domain.ModeratorRole), usrHdlr.GetUser)
+	r.Post("/create", authMdlw.AuthRequired, authMdlw.RoleRequired(domain.AdminRole), usrHdlr.CreateUser)
+	r.Put("/update/:id", authMdlw.AuthRequired, authMdlw.RoleRequired(domain.AdminRole), usrHdlr.UpdateUser)
+	r.Delete("/delete/:id", authMdlw.AuthRequired, authMdlw.RoleRequired(domain.AdminRole), usrHdlr.DeleteUser)
 }
 
 func (s *Server) CreateProductRoutes(
@@ -45,9 +45,9 @@ func (s *Server) CreateProductRoutes(
 	r := s.app.Group("/api/product")
 	r.Get("/all", prodHdlr.GetProducts)
 	r.Get("/get/:id", prodHdlr.GetProduct)
-	r.Post("/create", authMdlw.AuthRequired, authMdlw.RoleRequired(utils.AdminRole), prodHdlr.CreateProduct)
-	r.Put("/update/:id", authMdlw.AuthRequired, authMdlw.RoleRequired(utils.AdminRole), prodHdlr.UpdateProduct)
-	r.Delete("/delete/:id", authMdlw.AuthRequired, authMdlw.RoleRequired(utils.AdminRole), prodHdlr.DeleteProduct)
+	r.Post("/create", authMdlw.AuthRequired, authMdlw.RoleRequired(domain.AdminRole), prodHdlr.CreateProduct)
+	r.Put("/update/:id", authMdlw.AuthRequired, authMdlw.RoleRequired(domain.AdminRole), prodHdlr.UpdateProduct)
+	r.Delete("/delete/:id", authMdlw.AuthRequired, authMdlw.RoleRequired(domain.AdminRole), prodHdlr.DeleteProduct)
 }
 
 func (s *Server) CreateCategoryRoutes(
@@ -56,8 +56,8 @@ func (s *Server) CreateCategoryRoutes(
 ) {
 	r := s.app.Group("/api/category")
 	r.Get("/all", catHdlr.GetCategories)
-	r.Post("/create", authMdlw.AuthRequired, authMdlw.RoleRequired(utils.ModeratorRole), catHdlr.CreateCategory)
-	r.Delete("/delete/:id", authMdlw.AuthRequired, authMdlw.RoleRequired(utils.ModeratorRole), catHdlr.DeleteCategory)
+	r.Post("/create", authMdlw.AuthRequired, authMdlw.RoleRequired(domain.ModeratorRole), catHdlr.CreateCategory)
+	r.Delete("/delete/:id", authMdlw.AuthRequired, authMdlw.RoleRequired(domain.ModeratorRole), catHdlr.DeleteCategory)
 }
 
 func (s *Server) CreateAddressesRoutes(
