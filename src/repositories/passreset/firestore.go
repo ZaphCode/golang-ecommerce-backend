@@ -1,9 +1,12 @@
 package passreset
 
 import (
+	"context"
+
 	"cloud.google.com/go/firestore"
 	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/ZaphCode/clean-arch/src/utils/firebase"
+	"github.com/google/uuid"
 )
 
 //* Implementation
@@ -28,4 +31,18 @@ func NewFirestorePasswordResetRepository(
 			ModelName: "password reset",
 		},
 	}
+}
+
+//* Methods
+
+func (r *firestorePasswordResetRepo) IncrementAttempts(ctx context.Context, ID uuid.UUID) (int, error) {
+	var attempts int
+
+	err := r.Modify(ctx, ID, func(m *domain.PasswordReset) error {
+		m.Attempts++
+		attempts = m.Attempts
+		return nil
+	})
+
+	return attempts, err
 }

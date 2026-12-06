@@ -2,10 +2,10 @@ package user
 
 import (
 	"context"
-	"github.com/ZaphCode/clean-arch/src/utils"
 	"log"
 
 	"github.com/ZaphCode/clean-arch/src/domain"
+	"github.com/ZaphCode/clean-arch/src/utils"
 )
 
 //* Implementation

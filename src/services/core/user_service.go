@@ -120,8 +120,37 @@ func (s *userService) GetByCredentials(ctx context.Context, email, password stri
 		return nil, fmt.Errorf("error getting user: %w", err)
 	}
 
+	// Count the attempt before checking the password, atomically: otherwise
+	// parallel requests could all pass before the first failure is saved.
+	var retry time.Duration
+
+	err = s.usrRepo.Modify(ctx, user.ID, func(u *domain.User) error {
+		var ok bool
+		retry, ok = registerLoginAttempt(u, time.Now())
+		if !ok {
+			return domain.ErrTooManyAttempts // blocked: nothing to save
+		}
+		return nil
+	})
+
+	if errors.Is(err, domain.ErrTooManyAttempts) {
+		return nil, &domain.TooManyAttemptsError{RetryAfter: retry}
+	}
+
+	if err != nil {
+		return nil, fmt.Errorf("error registering sign in attempt: %w", err)
+	}
+
 	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password)); err != nil {
 		return nil, fmt.Errorf("invalid password: %w", domain.ErrUnauthorized)
+	}
+
+	// Signed in: the failed attempts don't count anymore.
+	if err := s.usrRepo.Update(ctx, user.ID, base.UpdateFields{
+		"LoginAttempts":      0,
+		"LoginAttemptsSince": time.Time{},
+	}); err != nil {
+		return nil, fmt.Errorf("error resetting sign in attempts: %w", err)
 	}
 
 	hidePassword(user)
@@ -150,6 +179,28 @@ func (s *userService) Delete(ctx context.Context, ID uuid.UUID) error {
 }
 
 // Helper functions
+
+// registerLoginAttempt records a sign in attempt of u at now. The window
+// starts with the first attempt and lasts domain.LoginAttemptsWindow. Once it
+// has domain.LoginMaxAttempts attempts, it records nothing and returns false
+// and how long until the window ends.
+func registerLoginAttempt(u *domain.User, now time.Time) (retryAfter time.Duration, ok bool) {
+	windowEnd := u.LoginAttemptsSince.Add(domain.LoginAttemptsWindow)
+
+	if !now.Before(windowEnd) {
+		u.LoginAttempts = 0
+		u.LoginAttemptsSince = now
+		windowEnd = now.Add(domain.LoginAttemptsWindow)
+	}
+
+	if u.LoginAttempts >= domain.LoginMaxAttempts {
+		return windowEnd.Sub(now), false
+	}
+
+	u.LoginAttempts++
+
+	return 0, true
+}
 
 func hidePassword(user *domain.User) {
 	if user != nil {

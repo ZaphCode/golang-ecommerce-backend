@@ -123,23 +123,25 @@ func (s *passwordResetService) ResetPassword(ctx context.Context, email, code, n
 		return domain.ErrInvalidCode
 	}
 
-	if reset.Attempts >= domain.ResetCodeMaxAttempts {
+	// Count the attempt before checking the code, atomically: if we read
+	// Attempts, compared and then saved Attempts+1, parallel requests would all
+	// read the same value and get unlimited guesses.
+	attempts, err := s.resetRepo.IncrementAttempts(ctx, usr.ID)
+
+	if errors.Is(err, domain.ErrNotFound) {
+		return domain.ErrInvalidCode // removed by a concurrent request
+	}
+
+	if err != nil {
+		return fmt.Errorf("error counting attempt: %w", err)
+	}
+
+	if attempts > domain.ResetCodeMaxAttempts {
 		_ = s.resetRepo.Remove(ctx, usr.ID)
 		return domain.ErrTooManyAttempts
 	}
 
 	if !hmac.Equal([]byte(s.hashCode(code)), []byte(reset.CodeHash)) {
-		attempts := reset.Attempts + 1
-
-		if attempts >= domain.ResetCodeMaxAttempts {
-			_ = s.resetRepo.Remove(ctx, usr.ID)
-			return domain.ErrTooManyAttempts
-		}
-
-		if err := s.resetRepo.Update(ctx, usr.ID, base.UpdateFields{"Attempts": attempts}); err != nil {
-			return fmt.Errorf("error updating attempts: %w", err)
-		}
-
 		return domain.ErrInvalidCode
 	}
 

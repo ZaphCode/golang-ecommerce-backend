@@ -90,10 +90,15 @@ func TestResetPassword(t *testing.T) {
 			{
 				Desc:       "last wrong attempt",
 				Body:       dtos.ResetPasswordDTO{Email: usr.Email, Code: wrongCode(code), Password: newPass},
+				WantStatus: http.StatusBadRequest,
+			},
+			{
+				Desc:       "next attempt is rejected, even with the right code",
+				Body:       dtos.ResetPasswordDTO{Email: usr.Email, Code: code, Password: newPass},
 				WantStatus: http.StatusTooManyRequests,
 			},
 			{
-				Desc:       "right code no longer works",
+				Desc:       "the code was removed",
 				Body:       dtos.ResetPasswordDTO{Email: usr.Email, Code: code, Password: newPass},
 				WantStatus: http.StatusBadRequest,
 			},

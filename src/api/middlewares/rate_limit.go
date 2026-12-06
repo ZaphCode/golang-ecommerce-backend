@@ -47,11 +47,13 @@ var (
 		},
 	}
 
-	// SignInRateLimit slows down password brute force: 5 failed attempts
-	// per 15 minutes. Successful sign ins don't count.
+	// SignInRateLimit stops one IP from trying passwords on many accounts:
+	// 20 failed attempts per 15 minutes. Successful sign ins don't count.
+	// Each account also has its own, stricter limit (domain.LoginMaxAttempts);
+	// this one is looser because several users can share an IP (office, NAT).
 	SignInRateLimit = RateLimit{
 		Name:       "signin",
-		Max:        5,
+		Max:        20,
 		Window:     15 * time.Minute,
 		OnlyFailed: true,
 	}

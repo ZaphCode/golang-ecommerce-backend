@@ -166,20 +166,42 @@ func (r *MemoryRepo[T]) FindOrderBy(_ context.Context, field string, ord string)
 	return ps, nil
 }
 
-func (r *MemoryRepo[T]) Update(_ context.Context, ID uuid.UUID, uf base.UpdateFields) error {
+func (r *MemoryRepo[T]) Update(ctx context.Context, ID uuid.UUID, uf base.UpdateFields) error {
 	if uf == nil {
 		return fmt.Errorf("you cant insert nil: %w", domain.ErrInvalidInput)
 	}
 
-	return r.modify(ID, func(m *T) error {
+	return r.Modify(ctx, ID, func(m *T) error {
 		return UpdateStructFields(m, uf)
 	})
 }
 
-func (r *MemoryRepo[T]) UpdateField(_ context.Context, ID uuid.UUID, fld string, val any) error {
-	return r.modify(ID, func(m *T) error {
+func (r *MemoryRepo[T]) UpdateField(ctx context.Context, ID uuid.UUID, fld string, val any) error {
+	return r.Modify(ctx, ID, func(m *T) error {
 		return SetStructField(m, fld, val)
 	})
+}
+
+// RemoveWhere deletes every model for which fn returns true and returns how
+// many were deleted.
+func (r *MemoryRepo[T]) RemoveWhere(fn func(m T) bool) int {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	removed := 0
+
+	for id, m := range r.data {
+		if fn(m) {
+			delete(r.data, id)
+			removed++
+		}
+	}
+
+	if removed > 0 {
+		r.persist()
+	}
+
+	return removed
 }
 
 func (r *MemoryRepo[T]) Remove(_ context.Context, ID uuid.UUID) error {
@@ -191,6 +213,29 @@ func (r *MemoryRepo[T]) Remove(_ context.Context, ID uuid.UUID) error {
 	}
 
 	delete(r.data, ID)
+	r.persist()
+
+	return nil
+}
+
+// Modify reads the model ID, applies fn to it and saves the result, all under
+// the lock, so concurrent calls never overwrite each other's changes.
+// If fn returns an error nothing is saved.
+func (r *MemoryRepo[T]) Modify(_ context.Context, ID uuid.UUID, fn func(m *T) error) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	m, ok := r.data[ID]
+
+	if !ok {
+		return fmt.Errorf("%s: %w", ID, domain.ErrNotFound)
+	}
+
+	if err := fn(&m); err != nil {
+		return err
+	}
+
+	r.data[ID] = m
 	r.persist()
 
 	return nil
@@ -247,26 +292,6 @@ func (r *MemoryRepo[T]) all() []T {
 	}
 
 	return ms
-}
-
-func (r *MemoryRepo[T]) modify(ID uuid.UUID, fn func(m *T) error) error {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-
-	m, ok := r.data[ID]
-
-	if !ok {
-		return fmt.Errorf("%s: %w", ID, domain.ErrNotFound)
-	}
-
-	if err := fn(&m); err != nil {
-		return err
-	}
-
-	r.data[ID] = m
-	r.persist()
-
-	return nil
 }
 
 func (r *MemoryRepo[T]) clear() error {

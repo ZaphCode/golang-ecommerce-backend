@@ -3,6 +3,8 @@ package core
 import (
 	"context"
 	"errors"
+	"fmt"
+	"sync"
 	"testing"
 	"time"
 
@@ -11,6 +13,7 @@ import (
 	"github.com/ZaphCode/clean-arch/src/repositories/passreset"
 	"github.com/ZaphCode/clean-arch/src/repositories/user"
 	"github.com/ZaphCode/clean-arch/src/utils"
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -178,14 +181,57 @@ func TestPasswordReset_ResetPassword(t *testing.T) {
 			wrong = "111111"
 		}
 
-		for i := 1; i < domain.ResetCodeMaxAttempts; i++ {
+		for i := 1; i <= domain.ResetCodeMaxAttempts; i++ {
 			assert.ErrorIs(t, e.svc.ResetPassword(ctx, email, wrong, "newpass123"), domain.ErrInvalidCode)
 		}
-		assert.ErrorIs(t, e.svc.ResetPassword(ctx, email, wrong, "newpass123"), domain.ErrTooManyAttempts)
+		assert.ErrorIs(t, e.svc.ResetPassword(ctx, email, code, "newpass123"), domain.ErrTooManyAttempts,
+			"the attempt after the last one is rejected without checking the code")
 
 		// Even the right code doesn't work anymore.
 		assert.ErrorIs(t, e.svc.ResetPassword(ctx, email, code, "newpass123"), domain.ErrInvalidCode)
 	})
+
+	t.Run("parallel guesses can't exceed max attempts", func(t *testing.T) {
+		e := newPassResetTestEnv()
+		// Simulate the latency of a real database, so the parallel requests
+		// overlap like they would against Firestore.
+		svc := NewPasswordResetService(e.usrSvc, slowResetRepo{e.resetRepo}, e.mail, "test-secret")
+
+		require.NoError(t, svc.RequestReset(ctx, email))
+		code := e.mail.lastCode(email)
+
+		// 100 different wrong codes sent at the same time.
+		var wg sync.WaitGroup
+		for i := 0; i < 100; i++ {
+			guess := fmt.Sprintf("%06d", i)
+			if guess == code {
+				guess = "999999"
+			}
+
+			wg.Add(1)
+			go func(guess string) {
+				defer wg.Done()
+				_ = svc.ResetPassword(ctx, email, guess, "newpass123")
+			}(guess)
+		}
+		wg.Wait()
+
+		// The burst used up every attempt, so the code is gone: even the right
+		// one fails. Reading Attempts and saving Attempts+1 separately lets
+		// parallel requests all see the same count and never burn the code.
+		assert.ErrorIs(t, svc.ResetPassword(ctx, email, code, "newpass123"), domain.ErrInvalidCode)
+	})
+}
+
+// slowResetRepo adds a small delay to FindByID, like a network round trip.
+type slowResetRepo struct {
+	domain.PasswordResetRepository
+}
+
+func (r slowResetRepo) FindByID(ctx context.Context, id uuid.UUID) (*domain.PasswordReset, error) {
+	m, err := r.PasswordResetRepository.FindByID(ctx, id)
+	time.Sleep(20 * time.Millisecond)
+	return m, err
 }
 
 func TestGenerateCode(t *testing.T) {

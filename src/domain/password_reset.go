@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/ZaphCode/clean-arch/src/domain/base"
+	"github.com/google/uuid"
 )
 
 // * Model
@@ -48,4 +49,8 @@ type PasswordResetService interface {
 
 type PasswordResetRepository interface {
 	base.RepoCRUD[PasswordReset]
+	// IncrementAttempts adds 1 to the attempts of the reset ID atomically and
+	// returns the new value. Concurrent calls always get different values.
+	// It returns ErrNotFound when the reset doesn't exist.
+	IncrementAttempts(ctx context.Context, ID uuid.UUID) (int, error)
 }

@@ -1,10 +1,12 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"github.com/ZaphCode/clean-arch/src/utils/firebase"
 	"log"
 	"os"
+	"time"
 
 	"github.com/ZaphCode/clean-arch/config"
 	_ "github.com/ZaphCode/clean-arch/docs" // Swagger docs
@@ -93,7 +95,10 @@ func setServerConfiguration(server *api.Server, cfg config.Config) {
 		catRepo = category.NewFirestoreCategoryRepository(client, firebase.CategColl)
 		addrRepo = address.NewFirestoreAddressRepository(client, firebase.AddrColl)
 		ordRepo = order.NewFirestoreOrderRepository(client, firebase.OrderColl)
-		passRepo = passreset.NewFirestorePasswordResetRepository(client, firebase.PassResetColl)
+		// In memory: the API runs as a single instance and codes only live 15
+		// minutes, so losing them on a restart is fine. With several instances,
+		// switch to passreset.NewFirestorePasswordResetRepository(client, firebase.PassResetColl).
+		passRepo = passreset.NewMemoryPasswordResetRepositoryWithCleanup(context.Background(), 5*time.Minute)
 	}
 
 	//* Services

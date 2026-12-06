@@ -300,6 +300,14 @@ definitions:
         example: success
         type: string
     type: object
+  dtos.ForgotPasswordDTO:
+    properties:
+      email:
+        example: john@gmain.com
+        type: string
+    required:
+    - email
+    type: object
   dtos.NewAddressDTO:
     properties:
       city:
@@ -592,6 +600,23 @@ definitions:
       status:
         example: success
         type: string
+    type: object
+  dtos.ResetPasswordDTO:
+    properties:
+      code:
+        example: "482913"
+        type: string
+      email:
+        example: john@gmain.com
+        type: string
+      password:
+        example: newpassword
+        minLength: 8
+        type: string
+    required:
+    - code
+    - email
+    - password
     type: object
   dtos.RespErrDTO:
     properties:
@@ -1119,6 +1144,37 @@ paths:
       summary: Get OAuth url
       tags:
       - auth
+  /auth/forgot-password:
+    post:
+      consumes:
+      - application/json
+      description: Send a reset code to the email. It always answers 200, so it doesn't
+        reveal which emails are registered.
+      parameters:
+      - description: User email
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.ForgotPasswordDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dtos.RespOKDTO'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dtos.ValidationRespErrDTO'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/dtos.DetailRespErrDTO'
+      summary: Forgot password
+      tags:
+      - auth
   /auth/me:
     get:
       consumes:
@@ -1176,11 +1232,50 @@ paths:
       summary: Refresh token
       tags:
       - auth
+  /auth/reset-password:
+    post:
+      consumes:
+      - application/json
+      description: Set a new password using the code sent by email
+      parameters:
+      - description: Email, code and new password
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.ResetPasswordDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dtos.RespOKDTO'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dtos.RespErrDTO'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/dtos.DetailRespErrDTO'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/dtos.RespErrDTO'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dtos.DetailRespErrDTO'
+      summary: Reset password
+      tags:
+      - auth
   /auth/signin:
     post:
       consumes:
       - application/json
-      description: Login user
+      description: Login user. After 5 failed attempts the account is blocked until
+        5 minutes after the first one (see the Retry-After header).
       parameters:
       - description: Sign in user
         in: body
@@ -1203,12 +1298,12 @@ paths:
           description: Unauthorized
           schema:
             $ref: '#/definitions/dtos.RespErrDTO'
-        "404":
-          description: Not Found
-          schema:
-            $ref: '#/definitions/dtos.RespErrDTO'
         "422":
           description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/dtos.DetailRespErrDTO'
+        "429":
+          description: Too Many Requests
           schema:
             $ref: '#/definitions/dtos.DetailRespErrDTO'
         "500":

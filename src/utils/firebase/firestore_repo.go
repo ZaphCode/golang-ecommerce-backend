@@ -220,6 +220,41 @@ func (r *FirestoreRepo[T]) UpdateField(ctx context.Context, ID uuid.UUID, fld st
 	return nil
 }
 
+// Modify reads the document ID, applies fn to it and saves the result in a
+// transaction: if another request changes the document in the meantime,
+// Firestore retries with the new data, so concurrent calls never overwrite
+// each other's changes. fn may run more than once. If it returns an error
+// nothing is saved.
+func (r *FirestoreRepo[T]) Modify(ctx context.Context, ID uuid.UUID, fn func(m *T) error) error {
+	ref := r.Client.Collection(r.CollName).Doc(ID.String())
+
+	err := r.Client.RunTransaction(ctx, func(ctx context.Context, tx *firestore.Transaction) error {
+		s, err := tx.Get(ref)
+
+		if err != nil {
+			return err
+		}
+
+		var m T
+
+		if err := s.DataTo(&m); err != nil {
+			return fmt.Errorf("snapshot.DataTo(): %w", err)
+		}
+
+		if err := fn(&m); err != nil {
+			return err
+		}
+
+		return tx.Set(ref, m)
+	})
+
+	if err != nil {
+		return fmt.Errorf("error modifying %s %s: %w", r.ModelName, ID, mapErr(err))
+	}
+
+	return nil
+}
+
 func (r *FirestoreRepo[T]) Remove(ctx context.Context, ID uuid.UUID) error {
 	if _, err := r.FindByID(ctx, ID); err != nil {
 		return err
