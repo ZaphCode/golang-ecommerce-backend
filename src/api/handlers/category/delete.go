@@ -26,7 +26,7 @@ func (h *CategoryHandler) DeleteCategory(c *fiber.Ctx) error {
 		return h.RespErr(c, 406, "invalid category id")
 	}
 
-	if err := h.catSvc.Delete(uid); err != nil {
+	if err := h.catSvc.Delete(c.UserContext(), uid); err != nil {
 		return h.RespErr(c, 500, "error creating category", err.Error())
 	}
 

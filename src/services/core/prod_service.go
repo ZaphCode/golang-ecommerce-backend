@@ -1,6 +1,7 @@
 package core
 
 import (
+	"context"
 	"fmt"
 	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"time"
@@ -24,14 +25,14 @@ func NewProductService(
 	}
 }
 
-func (s *prodService) Create(prod *domain.Product) error {
+func (s *prodService) Create(ctx context.Context, prod *domain.Product) error {
 	ID, err := uuid.NewUUID()
 
 	if err != nil {
 		return fmt.Errorf("error generating uuid: %s", err)
 	}
 
-	c, err := s.catRepo.FindByField("Name", prod.Category)
+	c, err := s.catRepo.FindByField(ctx, "Name", prod.Category)
 
 	if err != nil {
 		return err
@@ -45,21 +46,21 @@ func (s *prodService) Create(prod *domain.Product) error {
 	prod.CreatedAt = time.Now().Unix()
 	prod.UpdatedAt = time.Now().Unix()
 
-	s.prodRepo.Save(prod)
+	s.prodRepo.Save(ctx, prod)
 
 	return nil
 }
 
-func (s *prodService) GetAll() ([]domain.Product, error) {
-	return s.prodRepo.Find()
+func (s *prodService) GetAll(ctx context.Context) ([]domain.Product, error) {
+	return s.prodRepo.Find(ctx)
 }
 
-func (s *prodService) GetByID(ID uuid.UUID) (*domain.Product, error) {
-	return s.prodRepo.FindByID(ID)
+func (s *prodService) GetByID(ctx context.Context, ID uuid.UUID) (*domain.Product, error) {
+	return s.prodRepo.FindByID(ctx, ID)
 }
 
-func (s *prodService) GetLatestProds(lim ...int) ([]domain.Product, error) {
-	prods, err := s.prodRepo.FindOrderBy("CreatedAt", "DESC")
+func (s *prodService) GetLatestProds(ctx context.Context, lim ...int) ([]domain.Product, error) {
+	prods, err := s.prodRepo.FindOrderBy(ctx, "CreatedAt", "DESC")
 	if err != nil {
 		return nil, err
 	}
@@ -70,23 +71,23 @@ func (s *prodService) GetLatestProds(lim ...int) ([]domain.Product, error) {
 	return prods[:lim[0]], nil
 }
 
-func (s *prodService) GetByTags(tags ...string) ([]domain.Product, error) {
-	return s.prodRepo.FindWhere("Tags", "array-contains-any", tags)
+func (s *prodService) GetByTags(ctx context.Context, tags ...string) ([]domain.Product, error) {
+	return s.prodRepo.FindWhere(ctx, "Tags", "array-contains-any", tags)
 }
 
-func (s *prodService) GetByCategory(c string) ([]domain.Product, error) {
-	return s.prodRepo.FindWhere("Category", "==", c)
+func (s *prodService) GetByCategory(ctx context.Context, c string) ([]domain.Product, error) {
+	return s.prodRepo.FindWhere(ctx, "Category", "==", c)
 }
 
-func (s *prodService) Update(ID uuid.UUID, uf base.UpdateFields) error {
-	p, err := s.prodRepo.FindByID(ID)
+func (s *prodService) Update(ctx context.Context, ID uuid.UUID, uf base.UpdateFields) error {
+	p, err := s.prodRepo.FindByID(ctx, ID)
 
 	if err != nil || p == nil {
 		return fmt.Errorf("error getting product")
 	}
 
 	if v, ok := uf["Category"]; ok {
-		c, err := s.catRepo.FindByField("Name", v)
+		c, err := s.catRepo.FindByField(ctx, "Name", v)
 
 		if err != nil {
 			return err
@@ -97,11 +98,11 @@ func (s *prodService) Update(ID uuid.UUID, uf base.UpdateFields) error {
 		}
 	}
 
-	return s.prodRepo.Update(ID, uf)
+	return s.prodRepo.Update(ctx, ID, uf)
 }
 
-func (s *prodService) SetAvailable(ID uuid.UUID, avl bool) error {
-	p, err := s.prodRepo.FindByID(ID)
+func (s *prodService) SetAvailable(ctx context.Context, ID uuid.UUID, avl bool) error {
+	p, err := s.prodRepo.FindByID(ctx, ID)
 
 	if err != nil {
 		return err
@@ -111,11 +112,11 @@ func (s *prodService) SetAvailable(ID uuid.UUID, avl bool) error {
 		return fmt.Errorf("product not found")
 	}
 
-	return s.prodRepo.UpdateField(ID, "Available", avl)
+	return s.prodRepo.UpdateField(ctx, ID, "Available", avl)
 }
 
-func (s *prodService) Delete(ID uuid.UUID) error {
-	p, err := s.prodRepo.FindByID(ID)
+func (s *prodService) Delete(ctx context.Context, ID uuid.UUID) error {
+	p, err := s.prodRepo.FindByID(ctx, ID)
 
 	if err != nil {
 		return err
@@ -125,10 +126,10 @@ func (s *prodService) Delete(ID uuid.UUID) error {
 		return fmt.Errorf("product not found")
 	}
 
-	return s.prodRepo.Remove(ID)
+	return s.prodRepo.Remove(ctx, ID)
 }
 
-func (s *prodService) CalculateTotalPrice(ops []domain.OrderProduct) (int64, error) {
+func (s *prodService) CalculateTotalPrice(ctx context.Context, ops []domain.OrderProduct) (int64, error) {
 	if len(ops) == 0 || ops == nil {
 		return 0, fmt.Errorf("missing products")
 	}
@@ -136,7 +137,7 @@ func (s *prodService) CalculateTotalPrice(ops []domain.OrderProduct) (int64, err
 	var total float32 = 0
 
 	for _, op := range ops {
-		p, err := s.prodRepo.FindByID(op.ID)
+		p, err := s.prodRepo.FindByID(ctx, op.ID)
 
 		if err != nil {
 			return 0, err

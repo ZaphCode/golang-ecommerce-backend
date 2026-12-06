@@ -1,6 +1,8 @@
 package payment
 
 import (
+	"context"
+
 	"github.com/google/uuid"
 )
 
@@ -8,12 +10,12 @@ import (
 
 type PaymentService interface {
 	//CreatePaymentIntent(cusID string, amount int64) (string, error)
-	GetOrCreateCustomerID(uid uuid.UUID) (string, error)
-	DeleteCustomer(cusID string) error
-	MakePayment(cusID, pmID string, amount int64) error
-	GetCustomerCards(custID string) ([]Card, error)
-	AttachCardToCustomer(cardID, cusID string) error
-	DetachCardFromCustomer(cardID, cusID string) error
+	GetOrCreateCustomerID(ctx context.Context, uid uuid.UUID) (string, error)
+	DeleteCustomer(ctx context.Context, cusID string) error
+	MakePayment(ctx context.Context, cusID, pmID string, amount int64) error
+	GetCustomerCards(ctx context.Context, custID string) ([]Card, error)
+	AttachCardToCustomer(ctx context.Context, cardID, cusID string) error
+	DetachCardFromCustomer(ctx context.Context, cardID, cusID string) error
 }
 
 //* Models

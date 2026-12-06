@@ -1,11 +1,12 @@
 package upload
 
 import (
+	"context"
 	"mime/multipart"
 )
 
 //* Service
 
 type UploadService interface {
-	Upload(multipart.File) (string, error)
+	Upload(ctx context.Context, file multipart.File) (string, error)
 }

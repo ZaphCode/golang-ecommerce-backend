@@ -36,14 +36,14 @@ func NewFirestoreRepo[T base.Modelable](
 	}
 }
 
-func (r *FirestoreRepo[T]) Save(m *T) error {
+func (r *FirestoreRepo[T]) Save(ctx context.Context, m *T) error {
 	if m == nil {
 		return fmt.Errorf("cannot accept nil value")
 	}
 
 	docRef := r.Client.Collection(r.CollName).Doc((*m).GetStringID())
 
-	_, err := docRef.Create(context.TODO(), m)
+	_, err := docRef.Create(ctx, m)
 
 	if err != nil {
 		return fmt.Errorf("creating user error: %w", err)
@@ -52,8 +52,8 @@ func (r *FirestoreRepo[T]) Save(m *T) error {
 	return nil
 }
 
-func (r *FirestoreRepo[T]) Find() ([]T, error) {
-	ss, err := r.Client.Collection(r.CollName).Documents(context.TODO()).GetAll()
+func (r *FirestoreRepo[T]) Find(ctx context.Context) ([]T, error) {
+	ss, err := r.Client.Collection(r.CollName).Documents(ctx).GetAll()
 
 	if err != nil {
 		return nil, fmt.Errorf("error fetching %s: %w", r.CollName, err)
@@ -78,10 +78,10 @@ func (r *FirestoreRepo[T]) Find() ([]T, error) {
 	return ms, nil
 }
 
-func (r *FirestoreRepo[T]) FindByID(ID uuid.UUID) (*T, error) {
+func (r *FirestoreRepo[T]) FindByID(ctx context.Context, ID uuid.UUID) (*T, error) {
 	ref := r.Client.Collection(r.CollName).Doc(ID.String())
 
-	s, err := ref.Get(context.TODO())
+	s, err := ref.Get(ctx)
 
 	if err != nil {
 		if status.Code(err) == codes.NotFound {
@@ -99,7 +99,7 @@ func (r *FirestoreRepo[T]) FindByID(ID uuid.UUID) (*T, error) {
 	return &m, nil
 }
 
-func (r *FirestoreRepo[T]) FindByField(fld string, val interface{}) (*T, error) {
+func (r *FirestoreRepo[T]) FindByField(ctx context.Context, fld string, val interface{}) (*T, error) {
 	fv, err := utils.GetStructField(new(T), fld)
 
 	if err != nil {
@@ -114,7 +114,7 @@ func (r *FirestoreRepo[T]) FindByField(fld string, val interface{}) (*T, error) 
 		Collection(r.CollName).
 		Where(fld, "==", val).
 		Limit(1).
-		Documents(context.TODO()).
+		Documents(ctx).
 		GetAll()
 
 	if err != nil {
@@ -138,7 +138,7 @@ func (r *FirestoreRepo[T]) FindByField(fld string, val interface{}) (*T, error) 
 	return &m, nil
 }
 
-func (r *FirestoreRepo[T]) FindWhere(fld, cond string, val interface{}) ([]T, error) {
+func (r *FirestoreRepo[T]) FindWhere(ctx context.Context, fld, cond string, val interface{}) ([]T, error) {
 	if _, err := utils.GetStructField(new(T), fld); err != nil {
 		return nil, err
 	}
@@ -146,7 +146,7 @@ func (r *FirestoreRepo[T]) FindWhere(fld, cond string, val interface{}) ([]T, er
 	ss, err := r.Client.
 		Collection(r.CollName).
 		Where(fld, cond, val).
-		Documents(context.TODO()).
+		Documents(ctx).
 		GetAll()
 
 	if err != nil {
@@ -168,7 +168,7 @@ func (r *FirestoreRepo[T]) FindWhere(fld, cond string, val interface{}) ([]T, er
 	return ms, nil
 }
 
-func (r *FirestoreRepo[T]) Update(ID uuid.UUID, uf base.UpdateFields) error {
+func (r *FirestoreRepo[T]) Update(ctx context.Context, ID uuid.UUID, uf base.UpdateFields) error {
 	if uf == nil {
 		return fmt.Errorf("cannot accept nil value")
 	}
@@ -185,7 +185,7 @@ func (r *FirestoreRepo[T]) Update(ID uuid.UUID, uf base.UpdateFields) error {
 		})
 	}
 
-	_, err := ref.Update(context.Background(), updates)
+	_, err := ref.Update(ctx, updates)
 
 	if err != nil {
 		return err
@@ -194,7 +194,7 @@ func (r *FirestoreRepo[T]) Update(ID uuid.UUID, uf base.UpdateFields) error {
 	return nil
 }
 
-func (r *FirestoreRepo[T]) UpdateField(ID uuid.UUID, fld string, val any) error {
+func (r *FirestoreRepo[T]) UpdateField(ctx context.Context, ID uuid.UUID, fld string, val any) error {
 	fv, err := utils.GetStructField(new(T), fld)
 
 	if err != nil {
@@ -207,7 +207,7 @@ func (r *FirestoreRepo[T]) UpdateField(ID uuid.UUID, fld string, val any) error 
 
 	ref := r.Client.Collection(r.CollName).Doc(ID.String())
 
-	_, err = ref.Update(context.TODO(), []firestore.Update{
+	_, err = ref.Update(ctx, []firestore.Update{
 		{Path: fld, Value: val},
 		{Path: "UpdatedAt", Value: time.Now().Unix()},
 	})
@@ -219,8 +219,8 @@ func (r *FirestoreRepo[T]) UpdateField(ID uuid.UUID, fld string, val any) error 
 	return nil
 }
 
-func (r *FirestoreRepo[T]) Remove(ID uuid.UUID) error {
-	m, err := r.FindByID(ID)
+func (r *FirestoreRepo[T]) Remove(ctx context.Context, ID uuid.UUID) error {
+	m, err := r.FindByID(ctx, ID)
 
 	if err != nil {
 		return fmt.Errorf("error looking for %s: %s", r.ModelName, err.Error())
@@ -232,7 +232,7 @@ func (r *FirestoreRepo[T]) Remove(ID uuid.UUID) error {
 
 	ref := r.Client.Collection(r.CollName).Doc(ID.String())
 
-	_, err = ref.Delete(context.TODO())
+	_, err = ref.Delete(ctx)
 
 	if err != nil {
 		return fmt.Errorf("error deleting %s: %s", r.ModelName, err)

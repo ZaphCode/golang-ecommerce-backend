@@ -1,6 +1,8 @@
 package domain
 
 import (
+	"context"
+
 	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"github.com/google/uuid"
 )
@@ -23,18 +25,18 @@ type Product struct {
 
 type ProductService interface {
 	base.ServiceCRUD[Product]
-	CalculateTotalPrice(ops []OrderProduct) (int64, error)
-	GetLatestProds(lim ...int) ([]Product, error)
-	GetByTags(tags ...string) ([]Product, error)
-	GetByCategory(c string) ([]Product, error)
-	SetAvailable(ID uuid.UUID, avl bool) error
+	CalculateTotalPrice(ctx context.Context, ops []OrderProduct) (int64, error)
+	GetLatestProds(ctx context.Context, lim ...int) ([]Product, error)
+	GetByTags(ctx context.Context, tags ...string) ([]Product, error)
+	GetByCategory(ctx context.Context, c string) ([]Product, error)
+	SetAvailable(ctx context.Context, ID uuid.UUID, avl bool) error
 }
 
 //* Repository
 
 type ProductRepository interface {
 	base.RepoCRUD[Product]
-	FindOrderBy(field string, ord string) ([]Product, error)
-	FindWhere(field string, cond string, val any) ([]Product, error)
-	UpdateField(ID uuid.UUID, field string, val any) error
+	FindOrderBy(ctx context.Context, field string, ord string) ([]Product, error)
+	FindWhere(ctx context.Context, field string, cond string, val any) ([]Product, error)
+	UpdateField(ctx context.Context, ID uuid.UUID, field string, val any) error
 }

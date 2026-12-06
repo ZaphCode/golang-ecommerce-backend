@@ -32,7 +32,7 @@ func (h *AddressHandler) DeleteAddress(c *fiber.Ctx) error {
 		return h.RespErr(c, 500, "internal server error", "something went wrong")
 	}
 
-	if err := h.addrSvc.Delete(uid, ud.ID); err != nil {
+	if err := h.addrSvc.Delete(c.UserContext(), uid, ud.ID); err != nil {
 		return h.RespErr(c, 500, "error deleting address", err.Error())
 	}
 

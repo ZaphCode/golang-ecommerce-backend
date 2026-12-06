@@ -1,6 +1,7 @@
 package core
 
 import (
+	"context"
 	"testing"
 
 	"github.com/ZaphCode/clean-arch/src/domain"
@@ -61,7 +62,7 @@ func (s *CategoryServiceSuite) TestCategoryService_Create() {
 	}
 	for _, tC := range testCases {
 		s.Run(tC.desc, func() {
-			err := s.service.Create(&tC.input)
+			err := s.service.Create(context.Background(), &tC.input)
 
 			if err != nil {
 				s.True(tC.wantErr, "error should be expected")
@@ -100,7 +101,7 @@ func (s *CategoryServiceSuite) TestCategoryService_Delete() {
 	}
 	for _, tC := range testCases {
 		s.Run(tC.desc, func() {
-			err := s.service.Delete(tC.id)
+			err := s.service.Delete(context.Background(), tC.id)
 
 			if err != nil {
 				s.T().Logf("\n\n Error >>> %v \n\n", err)
@@ -112,7 +113,7 @@ func (s *CategoryServiceSuite) TestCategoryService_Delete() {
 }
 
 func (s *CategoryServiceSuite) TestCategoryService_GetAll() {
-	cs, err := s.service.GetAll()
+	cs, err := s.service.GetAll(context.Background())
 
 	s.NoError(err, "should not throw error")
 
@@ -143,7 +144,7 @@ func (s *CategoryServiceSuite) TestCategoryService_GetByID() {
 	}
 	for _, tC := range testCases {
 		s.Run(tC.desc, func() {
-			got, err := s.service.GetByID(tC.id)
+			got, err := s.service.GetByID(context.Background(), tC.id)
 
 			s.Equal(tC.wantErr, (err != nil), "expect error fail")
 
@@ -174,7 +175,7 @@ func (s *CategoryServiceSuite) TestCategoryService_GetByName() {
 	}
 	for _, tC := range testCases {
 		s.Run(tC.desc, func() {
-			got, err := s.service.GetByName(tC.name)
+			got, err := s.service.GetByName(context.Background(), tC.name)
 
 			s.Equal(tC.wantErr, (err != nil), "expect error fail")
 

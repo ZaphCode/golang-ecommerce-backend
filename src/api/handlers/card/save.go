@@ -30,7 +30,7 @@ func (h *CardHandler) SaveUserCard(c *fiber.Ctx) error {
 		return h.RespErr(c, 422, "error parsing the request body", err.Error())
 	}
 
-	err := h.pmSvc.AttachCardToCustomer(body.PaymentID, cusID)
+	err := h.pmSvc.AttachCardToCustomer(c.UserContext(), body.PaymentID, cusID)
 
 	if err != nil {
 		return h.RespErr(c, 500, "error saving card", "something is wrong with the payment method id")

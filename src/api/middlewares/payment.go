@@ -27,7 +27,7 @@ func (m *PaymentMiddleware) CustomerIDRequired(c *fiber.Ctx) error {
 		return m.RespErr(c, 500, "parsing user claims error")
 	}
 
-	cusID, err := m.paymSvc.GetOrCreateCustomerID(ud.ID)
+	cusID, err := m.paymSvc.GetOrCreateCustomerID(c.UserContext(), ud.ID)
 
 	if err != nil {
 		return m.RespErr(c, 500, "error getting customer id", err.Error())

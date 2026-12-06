@@ -129,7 +129,7 @@ func (s *OrderRoutesSuite) TestOrderRoutes_NewOrder() {
 		{
 			desc: "Attached payment method",
 			req: s.MakeReq("POST", path, dtos.NewOrderDTO{
-				PaymentID: "pm_1NKP27G8UXDxPRbaNZRE6Ajd",
+				PaymentID: s.savedPaymentID,
 				AddressID: utils.AddrExp1.ID,
 				Products: []domain.OrderProduct{
 					{ID: utils.ProductExp1.ID, Quantity: 13},
@@ -163,7 +163,7 @@ func (s *OrderRoutesSuite) TestOrderRoutes_NewOrder() {
 		{
 			desc: "Proper work with saved card",
 			req: s.MakeReq("POST", path, dtos.NewOrderDTO{
-				PaymentID: "pm_1NKP27G8UXDxPRbaNZRE6Ajd",
+				PaymentID: s.savedPaymentID,
 				AddressID: utils.AddrExp1.ID,
 				Products: []domain.OrderProduct{
 					{ID: utils.ProductExp1.ID, Quantity: 2},

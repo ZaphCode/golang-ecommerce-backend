@@ -25,7 +25,7 @@ func (h *ProductHandler) DeleteProduct(c *fiber.Ctx) error {
 		return h.RespErr(c, 406, "invalid product id")
 	}
 
-	if err := h.prodSvc.Delete(uid); err != nil {
+	if err := h.prodSvc.Delete(c.UserContext(), uid); err != nil {
 		return h.RespErr(c, 500, "error deleting product", err.Error())
 	}
 

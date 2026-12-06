@@ -53,20 +53,20 @@ func (h *AuthHandler) SignInWihOAuth(c *fiber.Ctx) error {
 		oauthSvc = auth.NewGithubOAuthService()
 	}
 
-	oauthUser, err := oauthSvc.GetOAuthUser(code)
+	oauthUser, err := oauthSvc.GetOAuthUser(c.UserContext(), code)
 
 	if err != nil {
 		return h.RespErr(c, 500, "error getting user from "+provider, err.Error())
 	}
 
-	user, err := h.usrSvc.GetByEmail(oauthUser.Email)
+	user, err := h.usrSvc.GetByEmail(c.UserContext(), oauthUser.Email)
 
 	if err != nil {
 		return h.RespErr(c, 500, "searching user error", err.Error())
 	}
 
 	if user == nil {
-		if err := h.usrSvc.Create(oauthUser); err != nil {
+		if err := h.usrSvc.Create(c.UserContext(), oauthUser); err != nil {
 			return h.RespErr(c, 500, "creating user error", err.Error())
 		}
 		user = oauthUser

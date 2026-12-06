@@ -1,6 +1,7 @@
 package user
 
 import (
+	"context"
 	"github.com/ZaphCode/clean-arch/src/utils"
 	"log"
 
@@ -19,7 +20,7 @@ func NewMemoryUserRepository(im ...domain.User) domain.UserRepository {
 	repo := utils.NewMemoryRepo[domain.User]()
 
 	for _, m := range im {
-		if err := repo.Save(&m); err != nil {
+		if err := repo.Save(context.Background(), &m); err != nil {
 			log.Fatal(err)
 		}
 	}

@@ -12,7 +12,7 @@ import "github.com/gofiber/fiber/v2"
 // @Failure      500  {object}  dtos.DetailRespErrDTO
 // @Router       /product/all [get]
 func (h *ProductHandler) GetProducts(c *fiber.Ctx) error {
-	ps, err := h.prodSvc.GetAll()
+	ps, err := h.prodSvc.GetAll(c.UserContext())
 
 	if err != nil {
 		return h.RespErr(c, 500, "error getting products", err.Error())

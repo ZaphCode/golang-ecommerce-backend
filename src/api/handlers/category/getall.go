@@ -12,7 +12,7 @@ import "github.com/gofiber/fiber/v2"
 // @Failure      500  {object}  dtos.DetailRespErrDTO
 // @Router       /category/all [get]
 func (h *CategoryHandler) GetCategories(c *fiber.Ctx) error {
-	cs, err := h.catSvc.GetAll()
+	cs, err := h.catSvc.GetAll(c.UserContext())
 
 	if err != nil {
 		return h.RespErr(c, 500, "error getting categories", err.Error())

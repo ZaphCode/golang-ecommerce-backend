@@ -1,6 +1,8 @@
 package domain
 
 import (
+	"context"
+
 	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"github.com/google/uuid"
 )
@@ -39,21 +41,21 @@ type DetailedOrderProduct struct {
 //* Service
 
 type OrderService interface {
-	Create(ord *Order) error
-	GetAll() ([]Order, error)
-	GetDetailedByID(ID, userID uuid.UUID) (*DetailedOrder, error)
-	GetAllByUserID(ursID uuid.UUID) ([]Order, error)
-	UpdateStatus(ID uuid.UUID, status string) error
-	SetPaidStatus(ID uuid.UUID, paid bool) error
-	Delete(ID uuid.UUID) error
+	Create(ctx context.Context, ord *Order) error
+	GetAll(ctx context.Context) ([]Order, error)
+	GetDetailedByID(ctx context.Context, ID, userID uuid.UUID) (*DetailedOrder, error)
+	GetAllByUserID(ctx context.Context, ursID uuid.UUID) ([]Order, error)
+	UpdateStatus(ctx context.Context, ID uuid.UUID, status string) error
+	SetPaidStatus(ctx context.Context, ID uuid.UUID, paid bool) error
+	Delete(ctx context.Context, ID uuid.UUID) error
 }
 
 //* Repository
 
 type OrderRepository interface {
 	base.RepoCRUD[Order]
-	FindWhere(field, cond string, val any) ([]Order, error)
-	UpdateField(ID uuid.UUID, field string, val any) error
+	FindWhere(ctx context.Context, field, cond string, val any) ([]Order, error)
+	UpdateField(ctx context.Context, ID uuid.UUID, field string, val any) error
 }
 
 //* Status

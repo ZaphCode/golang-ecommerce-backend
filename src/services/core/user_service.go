@@ -1,6 +1,7 @@
 package core
 
 import (
+	"context"
 	"fmt"
 	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"time"
@@ -20,8 +21,8 @@ func NewUserService(usrRepo domain.UserRepository) domain.UserService {
 	return &userService{usrRepo: usrRepo}
 }
 
-func (s *userService) Create(user *domain.User) error {
-	eusr, err := s.usrRepo.FindByField("Email", user.Email)
+func (s *userService) Create(ctx context.Context, user *domain.User) error {
+	eusr, err := s.usrRepo.FindByField(ctx, "Email", user.Email)
 
 	if err != nil {
 		return fmt.Errorf("internal server error: %s", err)
@@ -60,7 +61,7 @@ func (s *userService) Create(user *domain.User) error {
 		user.ImageUrl = fmt.Sprintf("https://api.dicebear.com/5.x/bottts-neutral/svg?seed=%d", user.CreatedAt)
 	}
 
-	if err := s.usrRepo.Save(user); err != nil {
+	if err := s.usrRepo.Save(ctx, user); err != nil {
 		return err
 	}
 
@@ -69,8 +70,8 @@ func (s *userService) Create(user *domain.User) error {
 	return nil
 }
 
-func (s *userService) GetAll() ([]domain.User, error) {
-	users, err := s.usrRepo.Find()
+func (s *userService) GetAll(ctx context.Context) ([]domain.User, error) {
+	users, err := s.usrRepo.Find(ctx)
 
 	if err != nil {
 		return nil, err
@@ -83,8 +84,8 @@ func (s *userService) GetAll() ([]domain.User, error) {
 	return users, nil
 }
 
-func (s *userService) GetByID(ID uuid.UUID) (*domain.User, error) {
-	user, err := s.usrRepo.FindByID(ID)
+func (s *userService) GetByID(ctx context.Context, ID uuid.UUID) (*domain.User, error) {
+	user, err := s.usrRepo.FindByID(ctx, ID)
 
 	if err != nil {
 		return nil, err
@@ -95,8 +96,8 @@ func (s *userService) GetByID(ID uuid.UUID) (*domain.User, error) {
 	return user, nil
 }
 
-func (s *userService) GetByEmail(email string) (*domain.User, error) {
-	user, err := s.usrRepo.FindByField("Email", email)
+func (s *userService) GetByEmail(ctx context.Context, email string) (*domain.User, error) {
+	user, err := s.usrRepo.FindByField(ctx, "Email", email)
 
 	if err != nil {
 		return nil, err
@@ -107,12 +108,12 @@ func (s *userService) GetByEmail(email string) (*domain.User, error) {
 	return user, nil
 }
 
-func (s *userService) VerifyEmail(ID uuid.UUID) error {
-	return s.usrRepo.UpdateField(ID, "VerifiedEmail", true)
+func (s *userService) VerifyEmail(ctx context.Context, ID uuid.UUID) error {
+	return s.usrRepo.UpdateField(ctx, ID, "VerifiedEmail", true)
 }
 
-func (s *userService) GetByCredentials(email, password string) (*domain.User, error) {
-	user, err := s.usrRepo.FindByField("Email", email)
+func (s *userService) GetByCredentials(ctx context.Context, email, password string) (*domain.User, error) {
+	user, err := s.usrRepo.FindByField(ctx, "Email", email)
 
 	if err != nil {
 		return nil, fmt.Errorf("internal server error: %s", err)
@@ -131,24 +132,24 @@ func (s *userService) GetByCredentials(email, password string) (*domain.User, er
 	return user, nil
 }
 
-func (s *userService) UpdatePassword(ID uuid.UUID, password string) error {
+func (s *userService) UpdatePassword(ctx context.Context, ID uuid.UUID, password string) error {
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 
 	if err != nil {
 		return fmt.Errorf("error hasing password %w", err)
 	}
 
-	return s.usrRepo.UpdateField(ID, "Password", string(hash))
+	return s.usrRepo.UpdateField(ctx, ID, "Password", string(hash))
 }
 
-func (s *userService) Update(ID uuid.UUID, uf base.UpdateFields) error {
+func (s *userService) Update(ctx context.Context, ID uuid.UUID, uf base.UpdateFields) error {
 	delete(uf, "Email")
 	delete(uf, "Model")
-	return s.usrRepo.Update(ID, uf)
+	return s.usrRepo.Update(ctx, ID, uf)
 }
 
-func (s *userService) Delete(ID uuid.UUID) error {
-	return s.usrRepo.Remove(ID)
+func (s *userService) Delete(ctx context.Context, ID uuid.UUID) error {
+	return s.usrRepo.Remove(ctx, ID)
 }
 
 // Helper functions

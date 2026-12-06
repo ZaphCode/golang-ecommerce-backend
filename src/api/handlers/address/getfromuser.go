@@ -24,7 +24,7 @@ func (h *AddressHandler) GetUserAddress(c *fiber.Ctx) error {
 		return h.RespErr(c, 500, "internal server error", "something went wrong")
 	}
 
-	as, err := h.addrSvc.GetAllByUserID(ud.ID)
+	as, err := h.addrSvc.GetAllByUserID(c.UserContext(), ud.ID)
 
 	if err != nil {
 		return h.RespErr(c, 500, "error getting addresses", err.Error())

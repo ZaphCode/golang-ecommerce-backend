@@ -48,11 +48,11 @@ func (h *AddressHandler) UpdateAddress(c *fiber.Ctx) error {
 
 	uf := body.AdaptToUpdateFields()
 
-	if err := h.addrSvc.Update(uid, ud.ID, uf); err != nil {
+	if err := h.addrSvc.Update(c.UserContext(), uid, ud.ID, uf); err != nil {
 		return h.RespErr(c, 500, "error updating address", err.Error())
 	}
 
-	addr, err := h.addrSvc.GetByID(uid)
+	addr, err := h.addrSvc.GetByID(c.UserContext(), uid)
 
 	if err != nil {
 		return h.RespErr(c, 500, "error getting the updated address", err.Error())

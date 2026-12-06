@@ -1,19 +1,23 @@
 package base
 
-import "github.com/google/uuid"
+import (
+	"context"
+
+	"github.com/google/uuid"
+)
 
 type ServiceCRUD[T Modelable] interface {
-	Create(m *T) error
-	GetAll() ([]T, error)
-	GetByID(ID uuid.UUID) (*T, error)
-	Update(ID uuid.UUID, uf UpdateFields) error
-	Delete(ID uuid.UUID) error
+	Create(ctx context.Context, m *T) error
+	GetAll(ctx context.Context) ([]T, error)
+	GetByID(ctx context.Context, ID uuid.UUID) (*T, error)
+	Update(ctx context.Context, ID uuid.UUID, uf UpdateFields) error
+	Delete(ctx context.Context, ID uuid.UUID) error
 }
 
 type RepoCRUD[T Modelable] interface {
-	Save(m *T) error
-	Find() ([]T, error)
-	FindByID(ID uuid.UUID) (*T, error)
-	Update(ID uuid.UUID, uf UpdateFields) error
-	Remove(ID uuid.UUID) error
+	Save(ctx context.Context, m *T) error
+	Find(ctx context.Context) ([]T, error)
+	FindByID(ctx context.Context, ID uuid.UUID) (*T, error)
+	Update(ctx context.Context, ID uuid.UUID, uf UpdateFields) error
+	Remove(ctx context.Context, ID uuid.UUID) error
 }

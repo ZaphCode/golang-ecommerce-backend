@@ -32,7 +32,7 @@ func NewFirebaseUploadService(
 
 //* Methods
 
-func (s *firebaseUploadServiceImpl) Upload(file multipart.File) (string, error) {
+func (s *firebaseUploadServiceImpl) Upload(ctx context.Context, file multipart.File) (string, error) {
 	bucket, err := s.client.Bucket(s.bucketName)
 
 	if err != nil {
@@ -45,7 +45,7 @@ func (s *firebaseUploadServiceImpl) Upload(file multipart.File) (string, error) 
 		return "", fmt.Errorf("uuid.NewUUID() error : %w", err)
 	}
 
-	wc := bucket.Object(s.folder + "/" + id.String()).NewWriter(context.Background())
+	wc := bucket.Object(s.folder + "/" + id.String()).NewWriter(ctx)
 
 	if _, err := io.Copy(wc, file); err != nil {
 		return "", fmt.Errorf("io.Copy: %v", err)

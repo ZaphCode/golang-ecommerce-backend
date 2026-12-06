@@ -1,6 +1,7 @@
 package utils
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -39,77 +40,9 @@ func NewMemoryRepo[T base.Modelable](filename ...string) *MemoryRepo[T] {
 	return r
 }
 
-//* Persistence
-
-func (r *MemoryRepo[T]) load() {
-	raw, err := os.ReadFile(r.datafile)
-
-	if err != nil {
-		if os.IsNotExist(err) {
-			if err := os.WriteFile(r.datafile, []byte("{}"), 0644); err != nil {
-				log.Fatal("error creating file: ", err)
-			}
-			return
-		}
-		log.Fatal("error reading file: ", err)
-	}
-
-	if len(raw) == 0 {
-		return
-	}
-
-	if err := json.Unmarshal(raw, &r.data); err != nil {
-		log.Fatal("error unmarshalling JSON: ", err)
-	}
-}
-
-// persist writes the data to the JSON file, if any. Callers must hold the lock.
-func (r *MemoryRepo[T]) persist() {
-	if r.datafile == "" {
-		return
-	}
-
-	raw, err := json.MarshalIndent(r.data, "", "  ")
-	if err != nil {
-		fmt.Println("Error marshalling JSON:", err)
-		return
-	}
-
-	if err := os.WriteFile(r.datafile, raw, 0644); err != nil {
-		fmt.Println("Error writing file:", err)
-	}
-}
-
-// all returns a snapshot of every stored model.
-func (r *MemoryRepo[T]) all() []T {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
-
-	var ms []T
-
-	for _, m := range r.data {
-		ms = append(ms, m)
-	}
-
-	return ms
-}
-
-func (r *MemoryRepo[T]) clear() error {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-
-	for id := range r.data {
-		delete(r.data, id)
-	}
-
-	r.persist()
-
-	return nil
-}
-
 //* Repository
 
-func (r *MemoryRepo[T]) Save(m *T) error {
+func (r *MemoryRepo[T]) Save(_ context.Context, m *T) error {
 	if m == nil {
 		return fmt.Errorf("you cant insert nil value")
 	}
@@ -133,12 +66,12 @@ func (r *MemoryRepo[T]) Save(m *T) error {
 	return nil
 }
 
-func (r *MemoryRepo[T]) Find() ([]T, error) {
+func (r *MemoryRepo[T]) Find(_ context.Context) ([]T, error) {
 	return r.all(), nil
 }
 
 // FindByID returns (nil, nil) when the model doesn't exist.
-func (r *MemoryRepo[T]) FindByID(ID uuid.UUID) (*T, error) {
+func (r *MemoryRepo[T]) FindByID(_ context.Context, ID uuid.UUID) (*T, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
@@ -151,7 +84,7 @@ func (r *MemoryRepo[T]) FindByID(ID uuid.UUID) (*T, error) {
 	return &m, nil
 }
 
-func (r *MemoryRepo[T]) FindByField(fld string, val any) (*T, error) {
+func (r *MemoryRepo[T]) FindByField(_ context.Context, fld string, val any) (*T, error) {
 	mdls := r.all()
 
 	var model *T
@@ -176,7 +109,7 @@ func (r *MemoryRepo[T]) FindByField(fld string, val any) (*T, error) {
 	return model, nil
 }
 
-func (r *MemoryRepo[T]) FindWhere(fld, cond string, val any) ([]T, error) {
+func (r *MemoryRepo[T]) FindWhere(_ context.Context, fld, cond string, val any) ([]T, error) {
 	mdls := r.all()
 
 	ms := []T{}
@@ -207,7 +140,7 @@ func (r *MemoryRepo[T]) FindWhere(fld, cond string, val any) ([]T, error) {
 	return ms, nil
 }
 
-func (r *MemoryRepo[T]) FindOrderBy(field string, ord string) ([]T, error) {
+func (r *MemoryRepo[T]) FindOrderBy(_ context.Context, field string, ord string) ([]T, error) {
 	ps := r.all()
 
 	switch ord {
@@ -226,7 +159,7 @@ func (r *MemoryRepo[T]) FindOrderBy(field string, ord string) ([]T, error) {
 	return ps, nil
 }
 
-func (r *MemoryRepo[T]) Update(ID uuid.UUID, uf base.UpdateFields) error {
+func (r *MemoryRepo[T]) Update(_ context.Context, ID uuid.UUID, uf base.UpdateFields) error {
 	if uf == nil {
 		return fmt.Errorf("you cant insert nil")
 	}
@@ -236,13 +169,13 @@ func (r *MemoryRepo[T]) Update(ID uuid.UUID, uf base.UpdateFields) error {
 	})
 }
 
-func (r *MemoryRepo[T]) UpdateField(ID uuid.UUID, fld string, val any) error {
+func (r *MemoryRepo[T]) UpdateField(_ context.Context, ID uuid.UUID, fld string, val any) error {
 	return r.modify(ID, func(m *T) error {
 		return SetStructField(m, fld, val)
 	})
 }
 
-func (r *MemoryRepo[T]) Remove(ID uuid.UUID) error {
+func (r *MemoryRepo[T]) Remove(_ context.Context, ID uuid.UUID) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
@@ -256,7 +189,59 @@ func (r *MemoryRepo[T]) Remove(ID uuid.UUID) error {
 	return nil
 }
 
-// modify applies fn to a copy of the stored model and saves it back on success.
+//* Local
+
+func (r *MemoryRepo[T]) load() {
+	raw, err := os.ReadFile(r.datafile)
+
+	if err != nil {
+		if os.IsNotExist(err) {
+			if err := os.WriteFile(r.datafile, []byte("{}"), 0644); err != nil {
+				log.Fatal("error creating file: ", err)
+			}
+			return
+		}
+		log.Fatal("error reading file: ", err)
+	}
+
+	if len(raw) == 0 {
+		return
+	}
+
+	if err := json.Unmarshal(raw, &r.data); err != nil {
+		log.Fatal("error unmarshalling JSON: ", err)
+	}
+}
+
+func (r *MemoryRepo[T]) persist() {
+	if r.datafile == "" {
+		return
+	}
+
+	raw, err := json.MarshalIndent(r.data, "", "  ")
+	if err != nil {
+		fmt.Println("Error marshalling JSON:", err)
+		return
+	}
+
+	if err := os.WriteFile(r.datafile, raw, 0644); err != nil {
+		fmt.Println("Error writing file:", err)
+	}
+}
+
+func (r *MemoryRepo[T]) all() []T {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+
+	var ms []T
+
+	for _, m := range r.data {
+		ms = append(ms, m)
+	}
+
+	return ms
+}
+
 func (r *MemoryRepo[T]) modify(ID uuid.UUID, fn func(m *T) error) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -272,6 +257,19 @@ func (r *MemoryRepo[T]) modify(ID uuid.UUID, fn func(m *T) error) error {
 	}
 
 	r.data[ID] = m
+	r.persist()
+
+	return nil
+}
+
+func (r *MemoryRepo[T]) clear() error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	for id := range r.data {
+		delete(r.data, id)
+	}
+
 	r.persist()
 
 	return nil

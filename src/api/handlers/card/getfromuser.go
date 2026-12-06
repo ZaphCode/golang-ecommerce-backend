@@ -22,7 +22,7 @@ func (h *CardHandler) GetUserCards(c *fiber.Ctx) error {
 		return h.RespErr(c, 500, "internal server error", "something went wrong")
 	}
 
-	cs, err := h.pmSvc.GetCustomerCards(cusID)
+	cs, err := h.pmSvc.GetCustomerCards(c.UserContext(), cusID)
 
 	if err != nil {
 		return h.RespErr(c, 500, "error getting cards", err.Error())

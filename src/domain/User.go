@@ -1,6 +1,8 @@
 package domain
 
 import (
+	"context"
+
 	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"github.com/google/uuid"
 )
@@ -23,18 +25,18 @@ type User struct {
 
 type UserService interface {
 	base.ServiceCRUD[User]
-	GetByEmail(email string) (*User, error)
-	GetByCredentials(email, pass string) (*User, error)
-	VerifyEmail(ID uuid.UUID) error
-	UpdatePassword(ID uuid.UUID, pass string) error
+	GetByEmail(ctx context.Context, email string) (*User, error)
+	GetByCredentials(ctx context.Context, email, pass string) (*User, error)
+	VerifyEmail(ctx context.Context, ID uuid.UUID) error
+	UpdatePassword(ctx context.Context, ID uuid.UUID, pass string) error
 }
 
 //* Repository
 
 type UserRepository interface {
 	base.RepoCRUD[User]
-	FindByField(field string, val any) (*User, error)
-	UpdateField(ID uuid.UUID, field string, val any) error
+	FindByField(ctx context.Context, field string, val any) (*User, error)
+	UpdateField(ctx context.Context, ID uuid.UUID, field string, val any) error
 }
 
 //* Roles

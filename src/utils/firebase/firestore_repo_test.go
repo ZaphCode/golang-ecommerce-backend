@@ -43,8 +43,8 @@ func (s *FirestoreRepoSuite) TearDownSuite() {
 }
 
 func (s *FirestoreRepoSuite) SetupTest() {
-	s.Require().NoError(s.repo.Save(utils.ExampleModel1), "saving model 1 error")
-	s.Require().NoError(s.repo.Save(utils.ExampleModel2), "saving model 2 error")
+	s.Require().NoError(s.repo.Save(context.Background(), utils.ExampleModel1), "saving model 1 error")
+	s.Require().NoError(s.repo.Save(context.Background(), utils.ExampleModel2), "saving model 2 error")
 }
 
 func (s *FirestoreRepoSuite) TearDownTest() {
@@ -53,7 +53,7 @@ func (s *FirestoreRepoSuite) TearDownTest() {
 
 func (s *FirestoreRepoSuite) BeforeTest(suiteName, testName string) {
 	if testName == "TestFirestoreRepo_Remove" {
-		s.Require().NoError(s.repo.Save(utils.ExampleModel3), "error creating model 3")
+		s.Require().NoError(s.repo.Save(context.Background(), utils.ExampleModel3), "error creating model 3")
 	}
 
 	// Inserting invalid model to firestore to corrupt model
@@ -112,7 +112,7 @@ func (s *FirestoreRepoSuite) TestFirestoreRepo_Save() {
 	for i, tC := range testCases {
 		tC = testCases[i]
 		s.Run(tC.desc, func() {
-			err := s.repo.Save(tC.input)
+			err := s.repo.Save(context.Background(), tC.input)
 
 			s.Require().Equalf((err != nil), tC.expectErr, "expect error fail: %v", err)
 		})
@@ -120,7 +120,7 @@ func (s *FirestoreRepoSuite) TestFirestoreRepo_Save() {
 }
 
 func (s *FirestoreRepoSuite) TestFirestoreRepo_Find() {
-	d, err := s.repo.Find()
+	d, err := s.repo.Find(context.Background())
 
 	s.NoError(err, "should not be error")
 
@@ -156,7 +156,7 @@ func (s *FirestoreRepoSuite) TestFirestoreRepo_FindByID() {
 	for i, tC := range testCases {
 		tC = testCases[i]
 		s.Run(tC.desc, func() {
-			u, err := s.repo.FindByID(tC.id)
+			u, err := s.repo.FindByID(context.Background(), tC.id)
 
 			s.Require().Equal((err != nil), tC.wantErr, "expect err fail")
 
@@ -207,7 +207,7 @@ func (s *FirestoreRepoSuite) TestFirestoreRepo_FindByField() {
 	for i, tC := range testCases {
 		tC = testCases[i]
 		s.Run(tC.desc, func() {
-			model, err := s.repo.FindByField(tC.field, tC.val)
+			model, err := s.repo.FindByField(context.Background(), tC.field, tC.val)
 
 			if err != nil {
 				s.T().Log(err.Error())
@@ -278,7 +278,7 @@ func (s *FirestoreRepoSuite) TestFirestoreRepo_FindWhere() {
 	for i, tC := range testCases {
 		tC = testCases[i]
 		s.Run(tC.desc, func() {
-			model, err := s.repo.FindWhere(tC.field, tC.cond, tC.val)
+			model, err := s.repo.FindWhere(context.Background(), tC.field, tC.cond, tC.val)
 
 			s.Require().Equal((err != nil), tC.wantErr, "expect error fail")
 
@@ -314,7 +314,7 @@ func (s *FirestoreRepoSuite) TestFirestoreRepo_Update() {
 	for i, tC := range testCases {
 		tC = testCases[i]
 		s.Run(tC.desc, func() {
-			err := s.repo.Update(tC.id, tC.input)
+			err := s.repo.Update(context.Background(), tC.id, tC.input)
 
 			s.Require().Equal((err != nil), tC.expectErr, "expect error fail")
 		})
@@ -361,7 +361,7 @@ func (s *FirestoreRepoSuite) TestFirestoreRepo_UpdateField() {
 	for i, tC := range testCases {
 		tC = testCases[i]
 		s.Run(tC.desc, func() {
-			err := s.repo.UpdateField(tC.id, tC.field, tC.val)
+			err := s.repo.UpdateField(context.Background(), tC.id, tC.field, tC.val)
 
 			if err != nil {
 				s.T().Log(err.Error())
@@ -392,7 +392,7 @@ func (s *FirestoreRepoSuite) TestFirestoreRepo_Remove() {
 	for i, tC := range testCases {
 		tC = testCases[i]
 		s.Run(tC.desc, func() {
-			err := s.repo.Remove(tC.id)
+			err := s.repo.Remove(context.Background(), tC.id)
 
 			if err != nil {
 				s.T().Log(err.Error())

@@ -36,7 +36,7 @@ func (h *AuthHandler) SignIn(c *fiber.Ctx) error {
 		return h.RespValErr(c, 400, "one or more fields are invalid", err)
 	}
 
-	user, err := h.usrSvc.GetByCredentials(body.Email, body.Password)
+	user, err := h.usrSvc.GetByCredentials(c.UserContext(), body.Email, body.Password)
 
 	if err != nil {
 		return h.RespErr(c, 500, "error getting user", err.Error())

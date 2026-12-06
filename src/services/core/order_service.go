@@ -1,6 +1,7 @@
 package core
 
 import (
+	"context"
 	"fmt"
 	"time"
 
@@ -26,14 +27,14 @@ func NewOrderService(
 	}
 }
 
-func (s *orderService) Create(ord *domain.Order) error {
+func (s *orderService) Create(ctx context.Context, ord *domain.Order) error {
 	ID, err := uuid.NewUUID()
 
 	if err != nil {
 		return fmt.Errorf("error generating uuid: %s", err)
 	}
 
-	if addr, err := s.addrRepo.FindByID(ord.AddressID); err != nil || addr == nil {
+	if addr, err := s.addrRepo.FindByID(ctx, ord.AddressID); err != nil || addr == nil {
 		return fmt.Errorf("invalid address id")
 	}
 
@@ -42,7 +43,7 @@ func (s *orderService) Create(ord *domain.Order) error {
 	ord.CreatedAt = time.Now().Unix()
 	ord.UpdatedAt = time.Now().Unix()
 
-	if err := s.ordRepo.Save(ord); err != nil {
+	if err := s.ordRepo.Save(ctx, ord); err != nil {
 		return fmt.Errorf("error saving order: %w", err)
 	}
 
@@ -52,8 +53,8 @@ func (s *orderService) Create(ord *domain.Order) error {
 // GetDetailedByID returns the order with its address and products loaded.
 // It returns (nil, nil) when the order doesn't exist or doesn't belong to userID,
 // so callers can't tell other users' orders apart from missing ones.
-func (s *orderService) GetDetailedByID(ID, userID uuid.UUID) (*domain.DetailedOrder, error) {
-	ord, err := s.ordRepo.FindByID(ID)
+func (s *orderService) GetDetailedByID(ctx context.Context, ID, userID uuid.UUID) (*domain.DetailedOrder, error) {
+	ord, err := s.ordRepo.FindByID(ctx, ID)
 
 	if err != nil {
 		return nil, fmt.Errorf("error getting order: %w", err)
@@ -66,7 +67,7 @@ func (s *orderService) GetDetailedByID(ID, userID uuid.UUID) (*domain.DetailedOr
 
 	detailedOrder := domain.DetailedOrder{Order: *ord}
 
-	addr, err := s.addrRepo.FindByID(ord.AddressID)
+	addr, err := s.addrRepo.FindByID(ctx, ord.AddressID)
 
 	if err != nil {
 		return nil, fmt.Errorf("error getting address: %w", err)
@@ -79,7 +80,7 @@ func (s *orderService) GetDetailedByID(ID, userID uuid.UUID) (*domain.DetailedOr
 	}
 
 	for _, op := range ord.Products {
-		prod, err := s.prodRepo.FindByID(op.ID)
+		prod, err := s.prodRepo.FindByID(ctx, op.ID)
 
 		if err != nil {
 			return nil, fmt.Errorf("error getting product: %w", err)
@@ -97,22 +98,22 @@ func (s *orderService) GetDetailedByID(ID, userID uuid.UUID) (*domain.DetailedOr
 	return &detailedOrder, nil
 }
 
-func (s *orderService) GetAll() ([]domain.Order, error) {
-	return s.ordRepo.Find()
+func (s *orderService) GetAll(ctx context.Context) ([]domain.Order, error) {
+	return s.ordRepo.Find(ctx)
 }
 
-func (s *orderService) UpdateStatus(ID uuid.UUID, status string) error {
-	return s.ordRepo.UpdateField(ID, "Status", status)
+func (s *orderService) UpdateStatus(ctx context.Context, ID uuid.UUID, status string) error {
+	return s.ordRepo.UpdateField(ctx, ID, "Status", status)
 }
 
-func (s *orderService) SetPaidStatus(ID uuid.UUID, paid bool) error {
-	return s.ordRepo.UpdateField(ID, "Paid", paid)
+func (s *orderService) SetPaidStatus(ctx context.Context, ID uuid.UUID, paid bool) error {
+	return s.ordRepo.UpdateField(ctx, ID, "Paid", paid)
 }
 
-func (s *orderService) GetAllByUserID(ID uuid.UUID) ([]domain.Order, error) {
-	return s.ordRepo.FindWhere("UserID", "==", ID)
+func (s *orderService) GetAllByUserID(ctx context.Context, ID uuid.UUID) ([]domain.Order, error) {
+	return s.ordRepo.FindWhere(ctx, "UserID", "==", ID)
 }
 
-func (s *orderService) Delete(ID uuid.UUID) error {
-	return s.ordRepo.Remove(ID)
+func (s *orderService) Delete(ctx context.Context, ID uuid.UUID) error {
+	return s.ordRepo.Remove(ctx, ID)
 }

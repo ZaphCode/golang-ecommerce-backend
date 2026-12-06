@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -78,14 +79,14 @@ func (s *googleOAuthServiceImpl) GetOAuthUrl() string {
 	return url
 }
 
-func (s *googleOAuthServiceImpl) GetOAuthUser(code string) (*domain.User, error) {
-	tokens, err := s.getGoogleTokens(code)
+func (s *googleOAuthServiceImpl) GetOAuthUser(ctx context.Context, code string) (*domain.User, error) {
+	tokens, err := s.getGoogleTokens(ctx, code)
 
 	if err != nil {
 		return nil, fmt.Errorf("getGoogleTokens() error: %v", err)
 	}
 
-	googleUser, err := s.getGoogleUser(tokens)
+	googleUser, err := s.getGoogleUser(ctx, tokens)
 
 	if err != nil {
 		return nil, fmt.Errorf("getGoogleUser() error: %v", err)
@@ -96,7 +97,7 @@ func (s *googleOAuthServiceImpl) GetOAuthUser(code string) (*domain.User, error)
 	return &user, nil
 }
 
-func (s *googleOAuthServiceImpl) getGoogleTokens(code string) (*GoogleTokens, error) {
+func (s *googleOAuthServiceImpl) getGoogleTokens(ctx context.Context, code string) (*GoogleTokens, error) {
 	cfg := config.Get()
 	form := url.Values{}
 
@@ -106,7 +107,7 @@ func (s *googleOAuthServiceImpl) getGoogleTokens(code string) (*GoogleTokens, er
 	form.Add("redirect_uri", cfg.Api.ServerHost+"/api/auth/google/callback")
 	form.Add("grant_type", "authorization_code")
 
-	req, err := http.NewRequest(http.MethodPost, googleTokenUrl, strings.NewReader(form.Encode()))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, googleTokenUrl, strings.NewReader(form.Encode()))
 
 	if err != nil {
 		return nil, err
@@ -142,10 +143,10 @@ func (s *googleOAuthServiceImpl) getGoogleTokens(code string) (*GoogleTokens, er
 	return &tokens, nil
 }
 
-func (s *googleOAuthServiceImpl) getGoogleUser(tokens *GoogleTokens) (*GoogleUser, error) {
+func (s *googleOAuthServiceImpl) getGoogleUser(ctx context.Context, tokens *GoogleTokens) (*GoogleUser, error) {
 	url := googleUserUrl + "?alt=json&access_token=" + tokens.AccessToken
 
-	req, err := http.NewRequest(http.MethodGet, url, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 
 	if err != nil {
 		return nil, err

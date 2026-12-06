@@ -49,7 +49,8 @@ type ServerSuite struct {
 	adminAccessToken string
 	modAccessToken   string
 	userAccessToken  string
-	paymentID        string
+	paymentID        string // new card, not attached to any customer
+	savedPaymentID   string // card already attached to UserExp1's customer
 }
 
 func (s *ServerSuite) SetupSuite() {
@@ -136,24 +137,35 @@ func (s *ServerSuite) SetupSuite() {
 
 	s.userAccessToken = ut
 
-	params := &stripe.PaymentMethodParams{
+	// Payment methods are created on every run from Stripe test tokens,
+	// which never expire (unlike hardcoded card numbers or saved pm_ IDs).
+	s.paymentID = s.newTestPaymentMethod("tok_mastercard", "FROM SERVER SUITE")
+
+	s.savedPaymentID = s.newTestPaymentMethod("tok_visa", "SAVED FROM SERVER SUITE")
+
+	_, err = paymentmethod.Attach(s.savedPaymentID, &stripe.PaymentMethodAttachParams{
+		Customer: stripe.String(utils.UserExp1.CustomerID),
+	})
+
+	s.Require().NoError(err, "should attach the saved card")
+}
+
+// newTestPaymentMethod creates a card payment method from a Stripe test token
+// (https://docs.stripe.com/testing#cards).
+func (s *ServerSuite) newTestPaymentMethod(token, name string) string {
+	pm, err := paymentmethod.New(&stripe.PaymentMethodParams{
+		Type: stripe.String("card"),
 		Card: &stripe.PaymentMethodCardParams{
-			Number:   stripe.String("5555555555554444"),
-			ExpMonth: stripe.Int64(4),
-			ExpYear:  stripe.Int64(2025),
-			CVC:      stripe.String("314"),
+			Token: stripe.String(token),
 		},
 		BillingDetails: &stripe.PaymentMethodBillingDetailsParams{
-			Name: stripe.String("FROM SERVER SUITE"),
+			Name: stripe.String(name),
 		},
-		Type: stripe.String("card"),
-	}
+	})
 
-	pm, err := paymentmethod.New(params)
+	s.Require().NoError(err, "should create payment method")
 
-	s.NoError(err, "should not be error")
-
-	s.paymentID = pm.ID
+	return pm.ID
 }
 
 func (s *ServerSuite) RunRequests(testCases []TryRouteTestCase) {

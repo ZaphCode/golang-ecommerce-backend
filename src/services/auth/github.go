@@ -2,6 +2,7 @@ package auth
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -71,14 +72,14 @@ func (s githubOAuthServiceImpl) GetOAuthUrl() string {
 	)
 }
 
-func (s githubOAuthServiceImpl) GetOAuthUser(code string) (*domain.User, error) {
-	tokens, err := s.getGitHubTokens(code)
+func (s githubOAuthServiceImpl) GetOAuthUser(ctx context.Context, code string) (*domain.User, error) {
+	tokens, err := s.getGitHubTokens(ctx, code)
 
 	if err != nil {
 		return nil, err
 	}
 
-	githubUser, err := s.getGithubUser(tokens)
+	githubUser, err := s.getGithubUser(ctx, tokens)
 
 	if err != nil {
 		return nil, err
@@ -89,7 +90,7 @@ func (s githubOAuthServiceImpl) GetOAuthUser(code string) (*domain.User, error) 
 	return &user, nil
 }
 
-func (s githubOAuthServiceImpl) getGitHubTokens(code string) (*GithubToken, error) {
+func (s githubOAuthServiceImpl) getGitHubTokens(ctx context.Context, code string) (*GithubToken, error) {
 	cfg := config.Get()
 
 	body := fmt.Sprintf(`{
@@ -100,7 +101,7 @@ func (s githubOAuthServiceImpl) getGitHubTokens(code string) (*GithubToken, erro
 
 	bodyBytes := bytes.NewBufferString(body)
 
-	req, err := http.NewRequest(http.MethodPost, githubTokenUrl, bodyBytes)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, githubTokenUrl, bodyBytes)
 
 	if err != nil {
 		return nil, err
@@ -132,8 +133,8 @@ func (s githubOAuthServiceImpl) getGitHubTokens(code string) (*GithubToken, erro
 	return &tokens, nil
 }
 
-func (s githubOAuthServiceImpl) getGithubUser(token *GithubToken) (*GithubUser, error) {
-	req, err := http.NewRequest(http.MethodGet, githubUserUrl, nil)
+func (s githubOAuthServiceImpl) getGithubUser(ctx context.Context, token *GithubToken) (*GithubUser, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, githubUserUrl, nil)
 
 	if err != nil {
 		return nil, err
@@ -168,7 +169,7 @@ func (s githubOAuthServiceImpl) getGithubUser(token *GithubToken) (*GithubUser, 
 	}
 
 	if user.Email == "" {
-		email, err := s.getGithubUserEmail(token)
+		email, err := s.getGithubUserEmail(ctx, token)
 
 		if err != nil {
 			return nil, err
@@ -181,8 +182,8 @@ func (s githubOAuthServiceImpl) getGithubUser(token *GithubToken) (*GithubUser, 
 	return &user, nil
 }
 
-func (s githubOAuthServiceImpl) getGithubUserEmail(token *GithubToken) (*GithubEmail, error) {
-	req, err := http.NewRequest(http.MethodGet, githubUserEmailsUrl, nil)
+func (s githubOAuthServiceImpl) getGithubUserEmail(ctx context.Context, token *GithubToken) (*GithubEmail, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, githubUserEmailsUrl, nil)
 
 	if err != nil {
 		return nil, err

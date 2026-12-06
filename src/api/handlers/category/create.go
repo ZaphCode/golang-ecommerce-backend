@@ -33,7 +33,7 @@ func (h *CategoryHandler) CreateCategory(c *fiber.Ctx) error {
 
 	cat := body.AdaptToCategory()
 
-	if err := h.catSvc.Create(&cat); err != nil {
+	if err := h.catSvc.Create(c.UserContext(), &cat); err != nil {
 		return h.RespErr(c, 500, "error creating category", err.Error())
 	}
 

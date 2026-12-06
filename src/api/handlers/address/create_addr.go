@@ -39,7 +39,7 @@ func (h *AddressHandler) CreateAddress(c *fiber.Ctx) error {
 
 	addr := body.AdaptToAddress(ud.ID)
 
-	if err := h.addrSvc.Create(&addr); err != nil {
+	if err := h.addrSvc.Create(c.UserContext(), &addr); err != nil {
 		return h.RespErr(c, 500, "error saving address", err.Error())
 	}
 

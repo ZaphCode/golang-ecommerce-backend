@@ -1,6 +1,7 @@
 package payment
 
 import (
+	"context"
 	"testing"
 
 	"github.com/ZaphCode/clean-arch/config"
@@ -45,13 +46,13 @@ func (s *StripeServiceSuite) TearDownSuite() {
 //* Tests
 
 func (s *StripeServiceSuite) TestCreateAndDeleteCustomerID() {
-	cusID, err := s.service.GetOrCreateCustomerID(utils.UserAdmin.ID)
+	cusID, err := s.service.GetOrCreateCustomerID(context.Background(), utils.UserAdmin.ID)
 
 	s.NoError(err, "should not be error")
 
 	s.T().Logf("\n\n Customer ID: %s\n\n", cusID)
 
-	err = s.service.DeleteCustomer(cusID)
+	err = s.service.DeleteCustomer(context.Background(), cusID)
 
 	s.NoError(err, "should not be error")
 }
@@ -59,20 +60,20 @@ func (s *StripeServiceSuite) TestCreateAndDeleteCustomerID() {
 func (s *StripeServiceSuite) TestAttachAndDetachCard() {
 	pm := s.createPM()
 
-	err := s.service.AttachCardToCustomer(
+	err := s.service.AttachCardToCustomer(context.Background(),
 		pm,
 		utils.UserExp1.CustomerID,
 	)
 
 	s.NoError(err, "should not be error")
 
-	err = s.service.DetachCardFromCustomer(pm, utils.UserExp1.CustomerID)
+	err = s.service.DetachCardFromCustomer(context.Background(), pm, utils.UserExp1.CustomerID)
 
 	s.Require().NoError(err, "should not be error")
 }
 
 func (s *StripeServiceSuite) TestGetCards() {
-	cards, err := s.service.GetCustomerCards("cus_NokAmwAreSjg1Y")
+	cards, err := s.service.GetCustomerCards(context.Background(), "cus_NokAmwAreSjg1Y")
 
 	s.NoError(err, "should not be error")
 
@@ -81,6 +82,7 @@ func (s *StripeServiceSuite) TestGetCards() {
 
 func (s *StripeServiceSuite) TestMakePayment() {
 	pm := s.createPM()
+	savedPM := s.createAttachedPM()
 
 	testCases := []struct {
 		desc    string
@@ -104,7 +106,7 @@ func (s *StripeServiceSuite) TestMakePayment() {
 			desc:    "customer using card attached to other customer",
 			cusID:   "cus_NomqrSHuyzac8E",
 			wantErr: true,
-			pmID:    "pm_1NKP27G8UXDxPRbaNZRE6Ajd",
+			pmID:    savedPM,
 		},
 		{
 			desc:    "proper work with new card",
@@ -116,12 +118,12 @@ func (s *StripeServiceSuite) TestMakePayment() {
 			desc:    "proper work with attached card",
 			cusID:   utils.UserExp1.CustomerID,
 			wantErr: false,
-			pmID:    "pm_1NKP27G8UXDxPRbaNZRE6Ajd",
+			pmID:    savedPM,
 		},
 	}
 	for i, tC := range testCases {
 		s.Run(tC.desc, func() {
-			err := s.service.MakePayment(tC.cusID, tC.pmID, 4599+int64(i+1*10))
+			err := s.service.MakePayment(context.Background(), tC.cusID, tC.pmID, 4599+int64(i+1*10))
 
 			s.Equal((err != nil), tC.wantErr, "expect err fail: %v", err)
 
@@ -131,7 +133,7 @@ func (s *StripeServiceSuite) TestMakePayment() {
 }
 
 func (s *StripeServiceSuite) TestDetachCard() {
-	err := s.service.DetachCardFromCustomer(
+	err := s.service.DetachCardFromCustomer(context.Background(),
 		"pm_1NKPiEG8UXDxPRbaEDuh6BrU",
 		utils.UserExp1.CustomerID,
 	)
@@ -139,13 +141,13 @@ func (s *StripeServiceSuite) TestDetachCard() {
 	s.Require().Error(err, "should be error because not exists")
 }
 
+// createPM creates a new card payment method from a Stripe test token.
+// Test tokens never expire, unlike hardcoded card numbers with an exp date.
+// See https://docs.stripe.com/testing#cards
 func (s *StripeServiceSuite) createPM() string {
 	params := &stripe.PaymentMethodParams{
 		Card: &stripe.PaymentMethodCardParams{
-			Number:   stripe.String("4242424242424242"),
-			ExpMonth: stripe.Int64(4),
-			ExpYear:  stripe.Int64(2025),
-			CVC:      stripe.String("314"),
+			Token: stripe.String("tok_visa"),
 		},
 		BillingDetails: &stripe.PaymentMethodBillingDetailsParams{
 			Name: stripe.String("OMG CARD OMG"),
@@ -159,7 +161,18 @@ func (s *StripeServiceSuite) createPM() string {
 
 	pm, err := paymentmethod.New(params)
 
-	s.NoError(err, "should not be error")
+	s.Require().NoError(err, "should not be error")
 
 	return pm.ID
+}
+
+// createAttachedPM creates a payment method already saved in UserExp1's customer.
+func (s *StripeServiceSuite) createAttachedPM() string {
+	pm := s.createPM()
+
+	err := s.service.AttachCardToCustomer(context.Background(), pm, utils.UserExp1.CustomerID)
+
+	s.Require().NoError(err, "should attach the card")
+
+	return pm
 }

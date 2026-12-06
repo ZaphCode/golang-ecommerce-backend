@@ -30,7 +30,7 @@ func NewFirestoreProductRepository(
 	}
 }
 
-func (r *firestoreProductRepo) FindOrderBy(field string, ord string) ([]domain.Product, error) {
+func (r *firestoreProductRepo) FindOrderBy(ctx context.Context, field string, ord string) ([]domain.Product, error) {
 	var d firestore.Direction
 
 	switch ord {
@@ -42,7 +42,7 @@ func (r *firestoreProductRepo) FindOrderBy(field string, ord string) ([]domain.P
 		return nil, fmt.Errorf("invalid order method. use 'ASC' or 'DESC'")
 	}
 
-	ss, err := r.Client.Collection(r.CollName).OrderBy(field, d).Documents(context.TODO()).GetAll()
+	ss, err := r.Client.Collection(r.CollName).OrderBy(field, d).Documents(ctx).GetAll()
 
 	if err != nil {
 		return nil, fmt.Errorf("error getting documents: %s", err)

@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -78,14 +79,14 @@ func (s discordOAuthServiceImpl) GetOAuthUrl() string {
 	) + "identify"
 }
 
-func (s discordOAuthServiceImpl) GetOAuthUser(code string) (*domain.User, error) {
-	tokens, err := s.getDiscordTokens(code)
+func (s discordOAuthServiceImpl) GetOAuthUser(ctx context.Context, code string) (*domain.User, error) {
+	tokens, err := s.getDiscordTokens(ctx, code)
 
 	if err != nil {
 		return nil, err
 	}
 
-	discordUser, err := s.getDiscordUser(tokens)
+	discordUser, err := s.getDiscordUser(ctx, tokens)
 
 	if err != nil {
 		return nil, err
@@ -96,7 +97,7 @@ func (s discordOAuthServiceImpl) GetOAuthUser(code string) (*domain.User, error)
 	return &user, nil
 }
 
-func (s discordOAuthServiceImpl) getDiscordTokens(code string) (*DiscordTokens, error) {
+func (s discordOAuthServiceImpl) getDiscordTokens(ctx context.Context, code string) (*DiscordTokens, error) {
 	form := url.Values{}
 
 	form.Add("code", code)
@@ -106,7 +107,7 @@ func (s discordOAuthServiceImpl) getDiscordTokens(code string) (*DiscordTokens, 
 	form.Add("grant_type", "authorization_code")
 	form.Add("scope", "identify")
 
-	req, err := http.NewRequest(http.MethodPost, discordOAuthTokenUrl, strings.NewReader(form.Encode()))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, discordOAuthTokenUrl, strings.NewReader(form.Encode()))
 
 	if err != nil {
 		return nil, err
@@ -142,8 +143,8 @@ func (s discordOAuthServiceImpl) getDiscordTokens(code string) (*DiscordTokens, 
 	return &tokens, nil
 }
 
-func (s discordOAuthServiceImpl) getDiscordUser(tokens *DiscordTokens) (*DiscordUser, error) {
-	req, err := http.NewRequest(http.MethodGet, discordOAuthUserUrl, nil)
+func (s discordOAuthServiceImpl) getDiscordUser(ctx context.Context, tokens *DiscordTokens) (*DiscordUser, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, discordOAuthUserUrl, nil)
 
 	if err != nil {
 		return nil, err

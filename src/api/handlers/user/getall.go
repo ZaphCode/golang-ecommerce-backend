@@ -13,7 +13,7 @@ import "github.com/gofiber/fiber/v2"
 // @Failure      500  {object}  dtos.DetailRespErrDTO
 // @Router       /user/all [get]
 func (h *UserHandler) GetUsers(c *fiber.Ctx) error {
-	users, err := h.usrSvc.GetAll()
+	users, err := h.usrSvc.GetAll(c.UserContext())
 
 	if err != nil {
 		return h.RespErr(c, 500, "error getting users", err.Error())

@@ -1,6 +1,7 @@
 package core
 
 import (
+	"context"
 	"github.com/ZaphCode/clean-arch/src/repositories/user"
 	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/stretchr/testify/suite"
@@ -27,7 +28,7 @@ func (s *UserServiceSuite) SetupSuite() {
 }
 
 func (s *UserServiceSuite) TestUserService_GetAll() {
-	users, err := s.service.GetAll()
+	users, err := s.service.GetAll(context.Background())
 
 	s.NoError(err)
 

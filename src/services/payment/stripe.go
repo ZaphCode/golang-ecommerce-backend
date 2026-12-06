@@ -1,6 +1,7 @@
 package payment
 
 import (
+	"context"
 	"fmt"
 	"log"
 
@@ -27,11 +28,10 @@ func NewStripePaymentService(sk string, usrRepo domain.UserRepository) PaymentSe
 	return &stripeServiceImpl{usrRepo: usrRepo}
 }
 
-func (s *stripeServiceImpl) MakePayment(cusID, pmID string, amount int64) error {
-	pm, err := paymentmethod.Get(
-		pmID,
-		nil,
-	)
+func (s *stripeServiceImpl) MakePayment(ctx context.Context, cusID, pmID string, amount int64) error {
+	pm, err := paymentmethod.Get(pmID, &stripe.PaymentMethodParams{
+		Params: stripe.Params{Context: ctx},
+	})
 
 	if err != nil {
 		return err
@@ -43,13 +43,14 @@ func (s *stripeServiceImpl) MakePayment(cusID, pmID string, amount int64) error 
 		}
 	}
 
-	piID, err := s.createPaymentIntent(cusID, amount)
+	piID, err := s.createPaymentIntent(ctx, cusID, amount)
 
 	if err != nil {
 		return err
 	}
 
 	_, err = paymentintent.Confirm(piID, &stripe.PaymentIntentConfirmParams{
+		Params:        stripe.Params{Context: ctx},
 		PaymentMethod: stripe.String(pm.ID),
 	})
 
@@ -60,8 +61,8 @@ func (s *stripeServiceImpl) MakePayment(cusID, pmID string, amount int64) error 
 	return nil
 }
 
-func (s *stripeServiceImpl) GetOrCreateCustomerID(uid uuid.UUID) (string, error) {
-	usr, err := s.usrRepo.FindByID(uid)
+func (s *stripeServiceImpl) GetOrCreateCustomerID(ctx context.Context, uid uuid.UUID) (string, error) {
+	usr, err := s.usrRepo.FindByID(ctx, uid)
 
 	if usr == nil || err != nil {
 		return "", fmt.Errorf("error getting user")
@@ -72,6 +73,7 @@ func (s *stripeServiceImpl) GetOrCreateCustomerID(uid uuid.UUID) (string, error)
 	}
 
 	params := &stripe.CustomerParams{
+		Params:      stripe.Params{Context: ctx},
 		Email:       stripe.String(usr.Email),
 		Name:        stripe.String(usr.Username),
 		Description: stripe.String("From user: " + uid.String()),
@@ -83,15 +85,17 @@ func (s *stripeServiceImpl) GetOrCreateCustomerID(uid uuid.UUID) (string, error)
 		return "", fmt.Errorf("error creating customer: %s", err.Error())
 	}
 
-	if err := s.usrRepo.UpdateField(uid, "CustomerID", cus.ID); err != nil {
+	if err := s.usrRepo.UpdateField(ctx, uid, "CustomerID", cus.ID); err != nil {
 		return "", fmt.Errorf("error updating customer id")
 	}
 
 	return cus.ID, nil
 }
 
-func (*stripeServiceImpl) DeleteCustomer(cusID string) error {
-	_, err := customer.Del(cusID, nil)
+func (*stripeServiceImpl) DeleteCustomer(ctx context.Context, cusID string) error {
+	_, err := customer.Del(cusID, &stripe.CustomerParams{
+		Params: stripe.Params{Context: ctx},
+	})
 
 	if err != nil {
 		return fmt.Errorf("error deleting customer from stripe api. %w", err)
@@ -100,8 +104,9 @@ func (*stripeServiceImpl) DeleteCustomer(cusID string) error {
 	return nil
 }
 
-func (*stripeServiceImpl) AttachCardToCustomer(cardID, cusID string) error {
+func (*stripeServiceImpl) AttachCardToCustomer(ctx context.Context, cardID, cusID string) error {
 	params := &stripe.PaymentMethodAttachParams{
+		Params:   stripe.Params{Context: ctx},
 		Customer: stripe.String(cusID),
 	}
 
@@ -117,10 +122,11 @@ func (*stripeServiceImpl) AttachCardToCustomer(cardID, cusID string) error {
 	return nil
 }
 
-func (*stripeServiceImpl) GetCustomerCards(custID string) ([]Card, error) {
+func (*stripeServiceImpl) GetCustomerCards(ctx context.Context, custID string) ([]Card, error) {
 	params := &stripe.PaymentMethodListParams{
-		Customer: stripe.String(custID),
-		Type:     stripe.String("card"),
+		ListParams: stripe.ListParams{Context: ctx},
+		Customer:   stripe.String(custID),
+		Type:       stripe.String("card"),
 	}
 
 	var cards []Card
@@ -146,20 +152,24 @@ func (*stripeServiceImpl) GetCustomerCards(custID string) ([]Card, error) {
 		cards = append(cards, card)
 	}
 
+	if err := i.Err(); err != nil {
+		return nil, fmt.Errorf("error listing customer cards: %w", err)
+	}
+
 	return cards, nil
 }
 
-func (*stripeServiceImpl) DetachCardFromCustomer(cardID, cusID string) error {
-	_, err := paymentmethod.Detach(
-		cardID,
-		nil,
-	)
+func (*stripeServiceImpl) DetachCardFromCustomer(ctx context.Context, cardID, cusID string) error {
+	_, err := paymentmethod.Detach(cardID, &stripe.PaymentMethodDetachParams{
+		Params: stripe.Params{Context: ctx},
+	})
 
 	return err
 }
 
-func (s *stripeServiceImpl) createPaymentIntent(cusID string, amount int64) (string, error) {
+func (s *stripeServiceImpl) createPaymentIntent(ctx context.Context, cusID string, amount int64) (string, error) {
 	params := &stripe.PaymentIntentParams{
+		Params:   stripe.Params{Context: ctx},
 		Amount:   stripe.Int64(amount),
 		Currency: stripe.String(string(stripe.CurrencyUSD)),
 		PaymentMethodTypes: []*string{

@@ -24,7 +24,7 @@ func (h *AuthHandler) GetAuthUser(c *fiber.Ctx) error {
 		return h.RespErr(c, 500, "internal server error")
 	}
 
-	user, err := h.usrSvc.GetByID(ud.ID)
+	user, err := h.usrSvc.GetByID(c.UserContext(), ud.ID)
 
 	if err != nil {
 		return h.RespErr(c, 500, "internal server error")

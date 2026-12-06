@@ -10,12 +10,16 @@ import (
 	"time"
 
 	"github.com/ZaphCode/clean-arch/config"
+	"github.com/ZaphCode/clean-arch/src/api/middlewares"
 	swagger "github.com/arsmn/fiber-swagger/v2"
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
 	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/gofiber/fiber/v2/middleware/recover"
 )
+
+// requestTimeout is the max time a request can take before its context is cancelled.
+const requestTimeout = 10 * time.Second
 
 type Server struct {
 	tasksCh chan func()
@@ -81,6 +85,7 @@ func (s *Server) SetGlobalMiddlewares() {
 	s.app.Use(cors.New(cc))
 	s.app.Use(recover.New())
 	s.app.Use(logger.New())
+	s.app.Use(middlewares.RequestTimeout(requestTimeout))
 
 	s.app.Get("/api/health", func(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusOK).JSON(fiber.Map{

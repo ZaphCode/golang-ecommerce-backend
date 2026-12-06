@@ -33,7 +33,7 @@ func (h *ProductHandler) CreateProduct(c *fiber.Ctx) error {
 
 	prod := body.AdaptToProduct()
 
-	if err := h.prodSvc.Create(&prod); err != nil {
+	if err := h.prodSvc.Create(c.UserContext(), &prod); err != nil {
 		return h.RespErr(c, 500, "error creating product", err.Error())
 	}
 

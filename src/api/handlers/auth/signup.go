@@ -30,7 +30,7 @@ func (h *AuthHandler) SignUp(c *fiber.Ctx) error {
 
 	user := body.AdaptToUser()
 
-	if err := h.usrSvc.Create(&user); err != nil {
+	if err := h.usrSvc.Create(c.UserContext(), &user); err != nil {
 		return h.RespErr(c, 500, "create user error", err.Error())
 	}
 

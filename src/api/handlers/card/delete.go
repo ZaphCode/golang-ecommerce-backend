@@ -22,7 +22,7 @@ func (h *CardHandler) RemoveUserCard(c *fiber.Ctx) error {
 
 	cardID := c.Params("id")
 
-	err := h.pmSvc.DetachCardFromCustomer(cardID, cusID)
+	err := h.pmSvc.DetachCardFromCustomer(c.UserContext(), cardID, cusID)
 
 	if err != nil {
 		return h.RespErr(c, 500, "error detaching cards", err.Error())

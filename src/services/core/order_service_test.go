@@ -1,6 +1,7 @@
 package core
 
 import (
+	"context"
 	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"testing"
 
@@ -38,7 +39,7 @@ func (s *OrderServiceSuite) SetupSuite() {
 
 func (s *OrderServiceSuite) TestCreateOrder() {
 	ord := domain.Order{}
-	s.service.Create(&ord)
+	s.service.Create(context.Background(), &ord)
 }
 
 func (s *OrderServiceSuite) TestGetDetailedByID() {
@@ -58,11 +59,11 @@ func (s *OrderServiceSuite) TestGetDetailedByID() {
 	orphan := domain.Order{Model: base.Model{ID: uuid.New()}, UserID: owner, AddressID: uuid.New(),
 		Products: []domain.OrderProduct{{ID: utils.ProductExp1.ID, Quantity: 1}, {ID: uuid.New(), Quantity: 2}}}
 
-	s.Require().NoError(ordRepo.Save(&complete))
-	s.Require().NoError(ordRepo.Save(&orphan))
+	s.Require().NoError(ordRepo.Save(context.Background(), &complete))
+	s.Require().NoError(ordRepo.Save(context.Background(), &orphan))
 
 	s.Run("complete order", func() {
-		got, err := svc.GetDetailedByID(complete.ID, owner)
+		got, err := svc.GetDetailedByID(context.Background(), complete.ID, owner)
 		s.Require().NoError(err)
 		s.Require().NotNil(got)
 		s.Equal(utils.AddrExp1.ID, got.Address.ID)
@@ -72,7 +73,7 @@ func (s *OrderServiceSuite) TestGetDetailedByID() {
 	})
 
 	s.Run("missing address and product don't panic", func() {
-		got, err := svc.GetDetailedByID(orphan.ID, owner)
+		got, err := svc.GetDetailedByID(context.Background(), orphan.ID, owner)
 		s.Require().NoError(err)
 		s.Require().NotNil(got)
 		s.Equal(uuid.Nil, got.Address.ID)
@@ -80,13 +81,13 @@ func (s *OrderServiceSuite) TestGetDetailedByID() {
 	})
 
 	s.Run("order not found", func() {
-		got, err := svc.GetDetailedByID(uuid.New(), owner)
+		got, err := svc.GetDetailedByID(context.Background(), uuid.New(), owner)
 		s.NoError(err)
 		s.Nil(got)
 	})
 
 	s.Run("order from another user", func() {
-		got, err := svc.GetDetailedByID(complete.ID, uuid.New())
+		got, err := svc.GetDetailedByID(context.Background(), complete.ID, uuid.New())
 		s.NoError(err)
 		s.Nil(got, "must not expose orders from other users")
 	})

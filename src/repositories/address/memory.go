@@ -1,6 +1,7 @@
 package address
 
 import (
+	"context"
 	"github.com/ZaphCode/clean-arch/src/utils"
 	"log"
 
@@ -19,7 +20,7 @@ func NewMemoryAddressRepository(im ...domain.Address) domain.AddressRepository {
 	repo := utils.NewMemoryRepo[domain.Address]()
 
 	for _, m := range im {
-		if err := repo.Save(&m); err != nil {
+		if err := repo.Save(context.Background(), &m); err != nil {
 			log.Fatal(err)
 		}
 	}

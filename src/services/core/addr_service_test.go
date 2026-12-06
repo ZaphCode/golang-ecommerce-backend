@@ -1,6 +1,7 @@
 package core
 
 import (
+	"context"
 	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"testing"
 
@@ -72,7 +73,7 @@ func (s *AddressServiceSuite) TestAddressService_Create() {
 	}
 	for _, tC := range testCases {
 		s.Run(tC.desc, func() {
-			err := s.service.Create(&tC.input)
+			err := s.service.Create(context.Background(), &tC.input)
 
 			s.Equal(tC.wantErr, (err != nil), "expect error fail")
 
@@ -110,7 +111,7 @@ func (s *AddressServiceSuite) TestAddressService_GetByID() {
 	}
 	for _, tC := range testCases {
 		s.Run(tC.desc, func() {
-			got, err := s.service.GetByID(tC.id)
+			got, err := s.service.GetByID(context.Background(), tC.id)
 
 			s.Equal(tC.wantErr, (err != nil), "expect error fail")
 
@@ -147,7 +148,7 @@ func (s *AddressServiceSuite) TestAddressService_GetAllByUserID() {
 	}
 	for _, tC := range testCases {
 		s.Run(tC.desc, func() {
-			cs, err := s.service.GetAllByUserID(tC.id)
+			cs, err := s.service.GetAllByUserID(context.Background(), tC.id)
 
 			s.Equal(tC.wantErr, (err != nil), "expect error fail")
 
@@ -164,7 +165,7 @@ func (s *AddressServiceSuite) TestAddressService_GetAllByUserID() {
 }
 
 func (s *AddressServiceSuite) TestAddressService_GetAll() {
-	cs, err := s.service.GetAll()
+	cs, err := s.service.GetAll(context.Background())
 
 	s.NoError(err, "should not be error")
 
@@ -200,7 +201,7 @@ func (s *AddressServiceSuite) TestAddressService_Delete() {
 	}
 	for _, tC := range testCases {
 		s.Run(tC.desc, func() {
-			err := s.service.Delete(tC.addrID, tC.usrID)
+			err := s.service.Delete(context.Background(), tC.addrID, tC.usrID)
 
 			s.Equal(tC.wantErr, (err != nil), "expect error fail")
 
@@ -254,7 +255,7 @@ func (s *AddressServiceSuite) TestAddressService_Update() {
 	}
 	for _, tC := range testCases {
 		s.Run(tC.desc, func() {
-			err := s.service.Update(tC.args.addrID, tC.args.usrID, tC.args.uf)
+			err := s.service.Update(context.Background(), tC.args.addrID, tC.args.usrID, tC.args.uf)
 
 			s.Equal(tC.wantErr, (err != nil), "expect error fail")
 

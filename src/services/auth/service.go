@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"context"
 	"time"
 
 	"github.com/ZaphCode/clean-arch/src/domain"
@@ -15,7 +16,7 @@ type JWTService interface {
 }
 
 type OAuthService interface {
-	GetOAuthUser(code string) (*domain.User, error)
+	GetOAuthUser(ctx context.Context, code string) (*domain.User, error)
 	GetOAuthUrl() string
 }
 

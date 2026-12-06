@@ -26,7 +26,7 @@ func (h *UserHandler) GetUser(c *fiber.Ctx) error {
 		return h.RespErr(c, 406, "invalid user id")
 	}
 
-	user, err := h.usrSvc.GetByID(uid)
+	user, err := h.usrSvc.GetByID(c.UserContext(), uid)
 
 	if err != nil {
 		return h.RespErr(c, 500, "error getting user", err.Error())

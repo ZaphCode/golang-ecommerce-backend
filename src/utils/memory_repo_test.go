@@ -1,6 +1,7 @@
 package utils
 
 import (
+	"context"
 	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"path/filepath"
 	"testing"
@@ -30,8 +31,8 @@ func (s *MemoryRepoSuite) SetupSuite() {
 }
 
 func (s *MemoryRepoSuite) SetupTest() {
-	s.NoError(s.repo.Save(ExampleModel1), "should create the model 1")
-	s.NoError(s.repo.Save(ExampleModel2), "should create the model 2")
+	s.NoError(s.repo.Save(context.Background(), ExampleModel1), "should create the model 1")
+	s.NoError(s.repo.Save(context.Background(), ExampleModel2), "should create the model 2")
 }
 
 func (s *MemoryRepoSuite) TearDownTest() {
@@ -40,7 +41,7 @@ func (s *MemoryRepoSuite) TearDownTest() {
 
 func (s *MemoryRepoSuite) BeforeTest(suiteName, testName string) {
 	if testName == "TestMemoryRepo_Remove" {
-		s.NoError(s.repo.Save(ExampleModel3), "error creating model 3")
+		s.NoError(s.repo.Save(context.Background(), ExampleModel3), "error creating model 3")
 	}
 }
 
@@ -83,7 +84,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_Save() {
 	for i, tC := range testCases {
 		tC = testCases[i]
 		s.Run(tC.desc, func() {
-			err := s.repo.Save(tC.input)
+			err := s.repo.Save(context.Background(), tC.input)
 
 			s.Require().Equalf((err != nil), tC.expectErr, "expect error fail: %v", err)
 		})
@@ -91,7 +92,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_Save() {
 }
 
 func (s *MemoryRepoSuite) TestMemoryRepo_Find() {
-	d, err := s.repo.Find()
+	d, err := s.repo.Find(context.Background())
 
 	s.NoError(err, "should not be error")
 
@@ -121,7 +122,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_FindByID() {
 	for i, tC := range testCases {
 		tC = testCases[i]
 		s.Run(tC.desc, func() {
-			u, err := s.repo.FindByID(tC.id)
+			u, err := s.repo.FindByID(context.Background(), tC.id)
 
 			s.Require().Equal((err != nil), tC.wantErr, "expect err fail")
 
@@ -172,7 +173,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_FindByField() {
 	for i, tC := range testCases {
 		tC = testCases[i]
 		s.Run(tC.desc, func() {
-			model, err := s.repo.FindByField(tC.field, tC.val)
+			model, err := s.repo.FindByField(context.Background(), tC.field, tC.val)
 
 			if err != nil {
 				s.T().Log(err.Error())
@@ -243,7 +244,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_FindWhere() {
 	for i, tC := range testCases {
 		tC = testCases[i]
 		s.Run(tC.desc, func() {
-			model, err := s.repo.FindWhere(tC.field, tC.cond, tC.val)
+			model, err := s.repo.FindWhere(context.Background(), tC.field, tC.cond, tC.val)
 
 			s.Require().Equal((err != nil), tC.wantErr, "expect error fail")
 
@@ -279,7 +280,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_Update() {
 	for i, tC := range testCases {
 		tC = testCases[i]
 		s.Run(tC.desc, func() {
-			err := s.repo.Update(tC.id, tC.input)
+			err := s.repo.Update(context.Background(), tC.id, tC.input)
 
 			s.Require().Equal((err != nil), tC.expectErr, "expect error fail")
 		})
@@ -326,7 +327,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_UpdateField() {
 	for i, tC := range testCases {
 		tC = testCases[i]
 		s.Run(tC.desc, func() {
-			err := s.repo.UpdateField(tC.id, tC.field, tC.val)
+			err := s.repo.UpdateField(context.Background(), tC.id, tC.field, tC.val)
 
 			if err != nil {
 				s.T().Log(err.Error())
@@ -357,7 +358,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_Remove() {
 	for i, tC := range testCases {
 		tC = testCases[i]
 		s.Run(tC.desc, func() {
-			err := s.repo.Remove(tC.id)
+			err := s.repo.Remove(context.Background(), tC.id)
 
 			if err != nil {
 				s.T().Log(err.Error())
@@ -372,19 +373,19 @@ func (s *MemoryRepoSuite) TestMemoryRepo_Persistence() {
 	path := filepath.Join(s.T().TempDir(), "repo.json")
 
 	repo := NewMemoryRepo[ExampleModel](path)
-	s.Require().NoError(repo.Save(ExampleModel1), "should save")
+	s.Require().NoError(repo.Save(context.Background(), ExampleModel1), "should save")
 
 	reloaded := NewMemoryRepo[ExampleModel](path)
 
-	got, err := reloaded.FindByID(ExampleModel1.ID)
+	got, err := reloaded.FindByID(context.Background(), ExampleModel1.ID)
 
 	s.Require().NoError(err, "should not be error")
 	s.Require().NotNil(got, "should be loaded from the file")
 	s.Equal(ExampleModel1.Name, got.Name, "should be the same model")
 
-	s.Require().NoError(reloaded.Remove(ExampleModel1.ID), "should remove")
+	s.Require().NoError(reloaded.Remove(context.Background(), ExampleModel1.ID), "should remove")
 
-	again, err := NewMemoryRepo[ExampleModel](path).FindByID(ExampleModel1.ID)
+	again, err := NewMemoryRepo[ExampleModel](path).FindByID(context.Background(), ExampleModel1.ID)
 
 	s.NoError(err, "should not be error")
 	s.Nil(again, "removal should be persisted")

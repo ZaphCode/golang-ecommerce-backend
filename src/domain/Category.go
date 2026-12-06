@@ -1,6 +1,8 @@
 package domain
 
 import (
+	"context"
+
 	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"github.com/google/uuid"
 )
@@ -15,16 +17,16 @@ type Category struct {
 //* Service
 
 type CategoryService interface {
-	Create(c *Category) error
-	GetByID(ID uuid.UUID) (*Category, error)
-	GetByName(n string) (*Category, error)
-	GetAll() ([]Category, error)
-	Delete(ID uuid.UUID) error
+	Create(ctx context.Context, c *Category) error
+	GetByID(ctx context.Context, ID uuid.UUID) (*Category, error)
+	GetByName(ctx context.Context, n string) (*Category, error)
+	GetAll(ctx context.Context) ([]Category, error)
+	Delete(ctx context.Context, ID uuid.UUID) error
 }
 
 //* Repository
 
 type CategoryRepository interface {
 	base.RepoCRUD[Category]
-	FindByField(f string, v any) (*Category, error)
+	FindByField(ctx context.Context, f string, v any) (*Category, error)
 }

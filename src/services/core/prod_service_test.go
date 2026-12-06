@@ -1,6 +1,7 @@
 package core
 
 import (
+	"context"
 	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"testing"
 
@@ -78,7 +79,7 @@ func (s *ProductServiceSuite) TestProductService_Create() {
 	}
 	for _, tC := range testCases {
 		s.Run(tC.desc, func() {
-			err := s.service.Create(&tC.input)
+			err := s.service.Create(context.Background(), &tC.input)
 
 			s.Equal(tC.wantErr, (err != nil), "expect error fail")
 
@@ -95,7 +96,7 @@ func (s *ProductServiceSuite) TestProductService_Create() {
 }
 
 func (s *ProductServiceSuite) TestProductService_GetAll() {
-	ps, err := s.service.GetAll()
+	ps, err := s.service.GetAll(context.Background())
 
 	s.NoError(err)
 
@@ -124,7 +125,7 @@ func (s *ProductServiceSuite) TestProductService_GetByID() {
 	}
 	for _, tC := range testCases {
 		s.Run(tC.desc, func() {
-			got, err := s.service.GetByID(tC.id)
+			got, err := s.service.GetByID(context.Background(), tC.id)
 
 			s.Equal(tC.wantErr, (err != nil), "expert error fail")
 
@@ -156,7 +157,7 @@ func (s *ProductServiceSuite) TestProductService_GetByCategory() {
 	}
 	for _, tC := range testCases {
 		s.Run(tC.desc, func() {
-			got, err := s.service.GetByCategory(tC.category)
+			got, err := s.service.GetByCategory(context.Background(), tC.category)
 
 			s.Equal(tC.wantErr, (err != nil), "expert error fail")
 
@@ -168,7 +169,7 @@ func (s *ProductServiceSuite) TestProductService_GetByCategory() {
 }
 
 func (s *ProductServiceSuite) TestProductService_GetLatests() {
-	ps, err := s.service.GetLatestProds(1)
+	ps, err := s.service.GetLatestProds(context.Background(), 1)
 
 	s.NoError(err, "should not throw error")
 
@@ -198,7 +199,7 @@ func (s *ProductServiceSuite) TestProductService_Delete() {
 	}
 	for _, tC := range testCases {
 		s.Run(tC.desc, func() {
-			err := s.service.Delete(tC.id)
+			err := s.service.Delete(context.Background(), tC.id)
 
 			s.Equal(tC.wantErr, (err != nil), "expert error fail")
 		})
@@ -261,7 +262,7 @@ func (s *ProductServiceSuite) TestProductService_Update() {
 				"Price": int64(7777),
 			},
 			validationFn: func() {
-				p, _ := s.service.prodRepo.FindByID(utils.ProductExp2.ID)
+				p, _ := s.service.prodRepo.FindByID(context.Background(), utils.ProductExp2.ID)
 
 				s.NotNil(p, "should exists")
 
@@ -277,7 +278,7 @@ func (s *ProductServiceSuite) TestProductService_Update() {
 	}
 	for _, tC := range testCases {
 		s.Run(tC.desc, func() {
-			err := s.service.Update(tC.id, tC.uf)
+			err := s.service.Update(context.Background(), tC.id, tC.uf)
 
 			s.Equal(tC.wantErr, (err != nil), "expert error fail")
 
@@ -312,7 +313,7 @@ func (s *ProductServiceSuite) TestProductService_SetAvailable() {
 			id:       utils.ProductExp2.ID,
 			avalible: false,
 			validationFn: func() {
-				p, _ := s.service.prodRepo.FindByID(utils.ProductExp2.ID)
+				p, _ := s.service.prodRepo.FindByID(context.Background(), utils.ProductExp2.ID)
 
 				s.NotNil(p, "should exists")
 
@@ -324,7 +325,7 @@ func (s *ProductServiceSuite) TestProductService_SetAvailable() {
 	}
 	for _, tC := range testCases {
 		s.Run(tC.desc, func() {
-			err := s.service.SetAvailable(tC.id, tC.avalible)
+			err := s.service.SetAvailable(context.Background(), tC.id, tC.avalible)
 
 			s.Equal(tC.wantErr, (err != nil), "expert error fail")
 
@@ -385,7 +386,7 @@ func (s *ProductServiceSuite) TestProductService_CalculateTotalPrice() {
 	}
 	for _, tC := range testCases {
 		s.Run(tC.desc, func() {
-			got, err := s.service.CalculateTotalPrice(tC.input)
+			got, err := s.service.CalculateTotalPrice(context.Background(), tC.input)
 
 			s.Equal(tC.wantErr, (err != nil), "bad :(")
 

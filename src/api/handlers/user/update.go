@@ -41,11 +41,11 @@ func (h *UserHandler) UpdateUser(c *fiber.Ctx) error {
 
 	uf := body.AdaptToUpdateFields()
 
-	if err := h.usrSvc.Update(uid, uf); err != nil {
+	if err := h.usrSvc.Update(c.UserContext(), uid, uf); err != nil {
 		return h.RespErr(c, 500, "create user error", err.Error())
 	}
 
-	upUsr, err := h.usrSvc.GetByID(uid)
+	upUsr, err := h.usrSvc.GetByID(c.UserContext(), uid)
 
 	if err != nil {
 		return h.RespErr(c, 500, "retriving updated user error", err.Error())

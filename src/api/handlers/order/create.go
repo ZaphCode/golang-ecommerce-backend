@@ -1,6 +1,8 @@
 package order
 
 import (
+	"context"
+
 	"github.com/ZaphCode/clean-arch/src/api/dtos"
 	"github.com/ZaphCode/clean-arch/src/services/auth"
 	"github.com/ZaphCode/clean-arch/src/utils"
@@ -40,7 +42,7 @@ func (h *OrderHandler) CreateOrder(c *fiber.Ctx) error {
 		return h.RespValErr(c, 400, "one or more fields are invalid", err)
 	}
 
-	price, err := h.prodSvc.CalculateTotalPrice(body.Products)
+	price, err := h.prodSvc.CalculateTotalPrice(c.UserContext(), body.Products)
 
 	if err != nil {
 		return h.RespErr(c, 400, "some product are invalid", err.Error())
@@ -48,18 +50,18 @@ func (h *OrderHandler) CreateOrder(c *fiber.Ctx) error {
 
 	order := body.AdaptToOrder(price, usrData.ID)
 
-	if err := h.ordSvc.Create(&order); err != nil {
+	if err := h.ordSvc.Create(c.UserContext(), &order); err != nil {
 		return h.RespErr(c, 500, "error creating order", err.Error())
 	}
 
-	err = h.pmSvc.MakePayment(cusID, body.PaymentID, price)
+	err = h.pmSvc.MakePayment(c.UserContext(), cusID, body.PaymentID, price)
 
 	if err != nil {
 		return h.RespErr(c, 500, "error making the payment", err.Error())
 	}
 
 	go func() {
-		if err := h.ordSvc.SetPaidStatus(order.ID, true); err != nil {
+		if err := h.ordSvc.SetPaidStatus(context.Background(), order.ID, true); err != nil {
 			utils.PrintColor("red", "Error updating order status")
 		}
 	}()

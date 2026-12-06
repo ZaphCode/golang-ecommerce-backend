@@ -25,7 +25,7 @@ func (h *ProductHandler) GetProduct(c *fiber.Ctx) error {
 		return h.RespErr(c, 406, "invalid product id")
 	}
 
-	prod, err := h.prodSvc.GetByID(uid)
+	prod, err := h.prodSvc.GetByID(c.UserContext(), uid)
 
 	if err != nil {
 		return h.RespErr(c, 500, "error getting product", err.Error())

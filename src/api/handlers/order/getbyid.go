@@ -34,7 +34,7 @@ func (h *OrderHandler) GetOrderById(c *fiber.Ctx) error {
 		return h.RespErr(c, http.StatusInternalServerError, "internal server error", "something went wrong")
 	}
 
-	do, err := h.ordSvc.GetDetailedByID(uid, ud.ID)
+	do, err := h.ordSvc.GetDetailedByID(c.UserContext(), uid, ud.ID)
 
 	if err != nil {
 		return h.RespErr(c, http.StatusInternalServerError, "internal server error", "error getting user order")

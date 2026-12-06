@@ -25,7 +25,7 @@ func (h *UserHandler) DeleteUser(c *fiber.Ctx) error {
 		return h.RespErr(c, 406, "invalid user id")
 	}
 
-	if err := h.usrSvc.Delete(uid); err != nil {
+	if err := h.usrSvc.Delete(c.UserContext(), uid); err != nil {
 		return h.RespErr(c, 500, "error deleting user", err.Error())
 	}
 

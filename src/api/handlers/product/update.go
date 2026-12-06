@@ -41,7 +41,7 @@ func (h *ProductHandler) UpdateProduct(c *fiber.Ctx) error {
 
 	uf := body.AdaptToUpdateFields()
 
-	if err := h.prodSvc.Update(uid, uf); err != nil {
+	if err := h.prodSvc.Update(c.UserContext(), uid, uf); err != nil {
 		return h.RespErr(c, 500, "error updating product", err.Error())
 	}
 
