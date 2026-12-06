@@ -15,14 +15,6 @@ func PrettyPrint(data any) {
 	fmt.Printf(">>>>> %T: %s <<<<<\n", data, string(dataJSON))
 }
 
-func PrettyPrintTesting(t *testing.T, data any) {
-	dataJSON, err := json.MarshalIndent(data, "", "  ")
-	if err != nil {
-		t.Logf("--- error formating %T ---", data)
-	}
-	t.Logf("\n\n>>>>> %T: %s <<<<<\n\n", data, string(dataJSON))
-}
-
 func PrintWD() {
 	dir, err := os.Getwd()
 	if err != nil {
@@ -59,6 +51,14 @@ func PrintColor(color string, values ...interface{}) {
 	fmt.Print(values...)
 
 	fmt.Println("\x1b[0m")
+}
+
+func PrettyPrintTesting(t *testing.T, data any) {
+	dataJSON, err := json.MarshalIndent(data, "", "  ")
+	if err != nil {
+		t.Logf("--- error formating %T ---", data)
+	}
+	t.Logf("\n\n>>>>> %T: %s <<<<<\n\n", data, string(dataJSON))
 }
 
 func PrintBlueTesting(t *testing.T, values ...interface{}) {

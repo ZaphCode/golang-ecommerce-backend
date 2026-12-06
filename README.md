@@ -15,7 +15,7 @@ I built it as a showcase project: the goal was to apply layered architecture, de
 - **Swappable persistence**: the same code runs on **Firestore** (production), on **JSON files** (local development) or **in memory** (tests), by changing one line in the composition root.
 - **Authentication**: JWT access and refresh tokens, bcrypt-hashed passwords, role-based authorization (`user`, `moderator`, `admin`) and OAuth sign-in with **Google, GitHub and Discord**.
 - **Payments with Stripe**: customers are created on demand, cards are saved as payment methods and orders are charged with PaymentIntents.
-- **Tests** at every layer: generic repositories, services, utilities and the HTTP routes, using `testify/suite`.
+- **Tests** at every layer: generic repositories, services, utilities and the HTTP handlers and middlewares, using `testify`.
 - **Documentation** with Swagger/OpenAPI, generated from annotations on the handlers.
 
 ## Tech stack
@@ -87,10 +87,9 @@ userSvc := core.NewUserService(userRepo) // the service doesn't know which one i
     │   ├── upload/          # Firebase Storage
     │   └── validation/      # Struct validation
     ├── api/
-    │   ├── handlers/        # One package per resource
+    │   ├── handlers/        # One package per resource, one file (+ test) per endpoint
     │   ├── middlewares/     # Auth, roles and Stripe customer
-    │   ├── dtos/            # Request/response contracts
-    │   └── test/            # HTTP route tests
+    │   └── dtos/            # Request/response contracts
     └── utils/               # Thread-safe SyncMap, helpers, constants
 ```
 
@@ -224,9 +223,10 @@ go test ./src/services/... ./src/repositories/... ./src/utils/...
 | `repositories/shared` | Generic CRUD of `MemoryRepo[T]` and `FirestoreRepo[T]` |
 | `services/core` | Business rules on top of in-memory repositories |
 | `utils` | Thread-safe `SyncMap` with file persistence, helpers |
-| `api/test` | HTTP routes end to end with `app.Test()` |
+| `api/handlers/*` | Each endpoint in isolation with `app.Test()` and `utils.RunHandlerTests` |
+| `api/middlewares` | Auth, roles, Stripe customer and request timeout |
 
-Service tests use in-memory repositories, so they are fast and need no external services. Firestore, Stripe, SMTP and HTTP route tests are **integration tests**: they need real credentials in `config/` and talk to those services.
+Service tests use in-memory repositories, so they are fast and need no external services. Handler tests also use in-memory repositories; the card and order ones, like Firestore, Stripe and SMTP tests, are **integration tests**: they need real credentials in `config/` and talk to those services.
 
 ---
 

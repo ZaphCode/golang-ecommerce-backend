@@ -12,6 +12,7 @@ const (
 	StatusOK       = "success"
 	StatusErr      = "failure"
 	AccessTokenExp = time.Minute * 5
+	RequestTimeout = time.Second * 10
 
 	// Keys of the values stored with fiber's c.Locals().
 	LocalUserData   = "user-data"   // *auth.Claims, set by AuthMiddleware.AuthRequired
@@ -74,3 +75,5 @@ func (Handler) RespValErr(c *fiber.Ctx, code int, msg string, errors error) erro
 
 	return c.Status(code).JSON(res)
 }
+
+type Headers map[string]string

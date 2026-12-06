@@ -120,11 +120,11 @@ func (s *userService) GetByCredentials(ctx context.Context, email, password stri
 	}
 
 	if user == nil {
-		return nil, fmt.Errorf("user not found")
+		return nil, fmt.Errorf("user not found: %w", domain.ErrNotFound)
 	}
 
 	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password)); err != nil {
-		return nil, fmt.Errorf("invalid password")
+		return nil, fmt.Errorf("invalid password: %w", domain.ErrUnauthorized)
 	}
 
 	hidePassword(user)

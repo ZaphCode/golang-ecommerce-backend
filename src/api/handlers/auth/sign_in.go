@@ -1,10 +1,12 @@
 package auth
 
 import (
+	"errors"
 	"time"
 
 	"github.com/ZaphCode/clean-arch/config"
 	"github.com/ZaphCode/clean-arch/src/api/dtos"
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/ZaphCode/clean-arch/src/services/auth"
 	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/gofiber/fiber/v2"
@@ -39,7 +41,14 @@ func (h *AuthHandler) SignIn(c *fiber.Ctx) error {
 	user, err := h.usrSvc.GetByCredentials(c.UserContext(), body.Email, body.Password)
 
 	if err != nil {
-		return h.RespErr(c, 500, "error getting user", err.Error())
+		switch {
+		case errors.Is(err, domain.ErrNotFound):
+			return h.RespErr(c, 404, "user not found")
+		case errors.Is(err, domain.ErrUnauthorized):
+			return h.RespErr(c, 401, "invalid credentials")
+		default:
+			return h.RespErr(c, 500, "error getting user", err.Error())
+		}
 	}
 
 	accessToken, atErr := h.jwtSvc.CreateToken(

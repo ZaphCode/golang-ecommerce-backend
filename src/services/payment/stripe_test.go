@@ -7,8 +7,6 @@ import (
 	"github.com/ZaphCode/clean-arch/config"
 	"github.com/ZaphCode/clean-arch/src/repositories/user"
 	"github.com/ZaphCode/clean-arch/src/utils"
-	"github.com/stripe/stripe-go/v74"
-	"github.com/stripe/stripe-go/v74/paymentmethod"
 
 	//"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/stretchr/testify/suite"
@@ -58,7 +56,7 @@ func (s *StripeServiceSuite) TestCreateAndDeleteCustomerID() {
 }
 
 func (s *StripeServiceSuite) TestAttachAndDetachCard() {
-	pm := s.createPM()
+	pm := utils.NewTestPaymentMethod(s.T(), utils.StripeTokenVisa)
 
 	err := s.service.AttachCardToCustomer(context.Background(),
 		pm,
@@ -81,8 +79,8 @@ func (s *StripeServiceSuite) TestGetCards() {
 }
 
 func (s *StripeServiceSuite) TestMakePayment() {
-	pm := s.createPM()
-	savedPM := s.createAttachedPM()
+	pm := utils.NewTestPaymentMethod(s.T(), utils.StripeTokenVisa)
+	savedPM := utils.NewSavedTestPaymentMethod(s.T(), utils.StripeTokenVisa, utils.UserExp1.CustomerID)
 
 	testCases := []struct {
 		desc    string
@@ -139,40 +137,4 @@ func (s *StripeServiceSuite) TestDetachCard() {
 	)
 
 	s.Require().Error(err, "should be error because not exists")
-}
-
-// createPM creates a new card payment method from a Stripe test token.
-// Test tokens never expire, unlike hardcoded card numbers with an exp date.
-// See https://docs.stripe.com/testing#cards
-func (s *StripeServiceSuite) createPM() string {
-	params := &stripe.PaymentMethodParams{
-		Card: &stripe.PaymentMethodCardParams{
-			Token: stripe.String("tok_visa"),
-		},
-		BillingDetails: &stripe.PaymentMethodBillingDetailsParams{
-			Name: stripe.String("OMG CARD OMG"),
-		},
-		Type: stripe.String("card"),
-	}
-
-	params.Metadata = map[string]string{
-		"customer_id": utils.UserExp1.CustomerID,
-	}
-
-	pm, err := paymentmethod.New(params)
-
-	s.Require().NoError(err, "should not be error")
-
-	return pm.ID
-}
-
-// createAttachedPM creates a payment method already saved in UserExp1's customer.
-func (s *StripeServiceSuite) createAttachedPM() string {
-	pm := s.createPM()
-
-	err := s.service.AttachCardToCustomer(context.Background(), pm, utils.UserExp1.CustomerID)
-
-	s.Require().NoError(err, "should attach the card")
-
-	return pm
 }
