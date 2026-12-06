@@ -47,7 +47,7 @@ func (h *AuthHandler) RefreshToken(c *fiber.Ctx) error {
 	at, err := h.jwtSvc.CreateToken(*claims, 10*time.Minute, cfg.Api.AccessTokenSecret)
 
 	if err != nil {
-		return h.RespErr(c, 500, "creating token error", err.Error())
+		return h.RespInternalErr(c, "creating token error", err)
 	}
 
 	return h.RespOK(c, 200, "token refreshed successfully", at)

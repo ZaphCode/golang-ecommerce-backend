@@ -38,7 +38,7 @@ func TestUpdateUser(t *testing.T) {
 			Desc:       "user not found",
 			Path:       "/" + uuid.New().String(),
 			Body:       dtos.UpdateUserDTO{Username: "Fizz bar"},
-			WantStatus: http.StatusInternalServerError,
+			WantStatus: http.StatusNotFound,
 		},
 		{
 			Desc: "update user success",

@@ -1,6 +1,8 @@
 package product
 
 import (
+	"errors"
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 )
@@ -28,11 +30,12 @@ func (h *ProductHandler) GetProduct(c *fiber.Ctx) error {
 	prod, err := h.prodSvc.GetByID(c.UserContext(), uid)
 
 	if err != nil {
-		return h.RespErr(c, 500, "error getting product", err.Error())
-	}
-
-	if prod == nil {
-		return h.RespErr(c, 404, "product not found")
+		switch {
+		case errors.Is(err, domain.ErrNotFound):
+			return h.RespErr(c, 404, "product not found")
+		default:
+			return h.RespInternalErr(c, "error getting product", err)
+		}
 	}
 
 	return h.RespOK(c, 200, "product found", prod)

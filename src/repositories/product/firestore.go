@@ -39,7 +39,7 @@ func (r *firestoreProductRepo) FindOrderBy(ctx context.Context, field string, or
 	case "DESC":
 		d = firestore.Desc
 	default:
-		return nil, fmt.Errorf("invalid order method. use 'ASC' or 'DESC'")
+		return nil, fmt.Errorf("invalid order method. use 'ASC' or 'DESC': %w", domain.ErrInvalidInput)
 	}
 
 	ss, err := r.Client.Collection(r.CollName).OrderBy(field, d).Documents(ctx).GetAll()

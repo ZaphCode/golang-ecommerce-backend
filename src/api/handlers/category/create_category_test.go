@@ -25,7 +25,7 @@ func TestCreateCategory(t *testing.T) {
 		{
 			Desc:       "category already exists",
 			Body:       dtos.NewCategoryDTO{Name: utils.CategoryExp1.Name},
-			WantStatus: http.StatusInternalServerError,
+			WantStatus: http.StatusConflict,
 		},
 		{
 			Desc:       "create category success",

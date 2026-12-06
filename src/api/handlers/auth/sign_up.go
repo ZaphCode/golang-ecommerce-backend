@@ -1,7 +1,9 @@
 package auth
 
 import (
+	"errors"
 	"github.com/ZaphCode/clean-arch/src/api/dtos"
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -31,7 +33,12 @@ func (h *AuthHandler) SignUp(c *fiber.Ctx) error {
 	user := body.AdaptToUser()
 
 	if err := h.usrSvc.Create(c.UserContext(), &user); err != nil {
-		return h.RespErr(c, 500, "create user error", err.Error())
+		switch {
+		case errors.Is(err, domain.ErrAlreadyExists):
+			return h.RespErr(c, 409, "email already taken")
+		default:
+			return h.RespInternalErr(c, "create user error", err)
+		}
 	}
 
 	// // Send verification email

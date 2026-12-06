@@ -1,7 +1,9 @@
 package address
 
 import (
+	"errors"
 	"github.com/ZaphCode/clean-arch/src/api/dtos"
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/ZaphCode/clean-arch/src/services/auth"
 	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/gofiber/fiber/v2"
@@ -50,13 +52,18 @@ func (h *AddressHandler) UpdateAddress(c *fiber.Ctx) error {
 	uf := body.AdaptToUpdateFields()
 
 	if err := h.addrSvc.Update(c.UserContext(), uid, ud.ID, uf); err != nil {
-		return h.RespErr(c, 500, "error updating address", err.Error())
+		switch {
+		case errors.Is(err, domain.ErrNotFound):
+			return h.RespErr(c, 404, "address not found")
+		default:
+			return h.RespInternalErr(c, "error updating address", err)
+		}
 	}
 
 	addr, err := h.addrSvc.GetByID(c.UserContext(), uid)
 
 	if err != nil {
-		return h.RespErr(c, 500, "error getting the updated address", err.Error())
+		return h.RespInternalErr(c, "error getting the updated address", err)
 	}
 
 	return h.RespOK(c, 200, "address saved", addr)

@@ -105,7 +105,7 @@ func (s *AddressServiceSuite) TestAddressService_GetByID() {
 		{
 			desc:         "not found",
 			id:           uuid.New(),
-			wantErr:      false,
+			wantErr:      true,
 			wantCategory: false,
 		},
 	}

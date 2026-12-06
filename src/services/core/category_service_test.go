@@ -138,7 +138,7 @@ func (s *CategoryServiceSuite) TestCategoryService_GetByID() {
 		{
 			desc:         "not found",
 			id:           uuid.New(),
-			wantErr:      false,
+			wantErr:      true,
 			wantCategory: false,
 		},
 	}
@@ -169,7 +169,7 @@ func (s *CategoryServiceSuite) TestCategoryService_GetByName() {
 		{
 			desc:     "not found",
 			name:     "frutas",
-			wantErr:  false,
+			wantErr:  true,
 			wantProd: false,
 		},
 	}

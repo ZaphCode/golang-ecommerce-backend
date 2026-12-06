@@ -10,6 +10,7 @@ import (
 	"sort"
 	"sync"
 
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"github.com/google/uuid"
 )
@@ -44,7 +45,7 @@ func NewMemoryRepo[T base.Modelable](filename ...string) *MemoryRepo[T] {
 
 func (r *MemoryRepo[T]) Save(_ context.Context, m *T) error {
 	if m == nil {
-		return fmt.Errorf("you cant insert nil value")
+		return fmt.Errorf("you cant insert nil value: %w", domain.ErrInvalidInput)
 	}
 
 	id, err := uuid.Parse((*m).GetStringID())
@@ -57,7 +58,7 @@ func (r *MemoryRepo[T]) Save(_ context.Context, m *T) error {
 	defer r.mu.Unlock()
 
 	if _, ok := r.data[id]; ok {
-		return fmt.Errorf("data already exists")
+		return fmt.Errorf("%s: %w", id, domain.ErrAlreadyExists)
 	}
 
 	r.data[id] = *m
@@ -70,7 +71,7 @@ func (r *MemoryRepo[T]) Find(_ context.Context) ([]T, error) {
 	return r.all(), nil
 }
 
-// FindByID returns (nil, nil) when the model doesn't exist.
+// FindByID returns domain.ErrNotFound when the model doesn't exist.
 func (r *MemoryRepo[T]) FindByID(_ context.Context, ID uuid.UUID) (*T, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
@@ -78,12 +79,14 @@ func (r *MemoryRepo[T]) FindByID(_ context.Context, ID uuid.UUID) (*T, error) {
 	m, ok := r.data[ID]
 
 	if !ok {
-		return nil, nil
+		return nil, fmt.Errorf("%s: %w", ID, domain.ErrNotFound)
 	}
 
 	return &m, nil
 }
 
+// FindByField returns the first model whose field fld equals val,
+// or domain.ErrNotFound when there is none.
 func (r *MemoryRepo[T]) FindByField(_ context.Context, fld string, val any) (*T, error) {
 	mdls := r.all()
 
@@ -97,13 +100,17 @@ func (r *MemoryRepo[T]) FindByField(_ context.Context, fld string, val any) (*T,
 		}
 
 		if !IsSameType(fv, val) {
-			return nil, fmt.Errorf("the value of the field %q is %T and you send a %T", fld, fv, val)
+			return nil, fmt.Errorf("the value of the field %q is %T and you send a %T: %w", fld, fv, val, domain.ErrInvalidInput)
 		}
 
 		if fv == val {
 			model = &mdl
 			break
 		}
+	}
+
+	if model == nil {
+		return nil, fmt.Errorf("%s == %v: %w", fld, val, domain.ErrNotFound)
 	}
 
 	return model, nil
@@ -129,7 +136,7 @@ func (r *MemoryRepo[T]) FindWhere(_ context.Context, fld, cond string, val any) 
 		case "!=":
 			statement = !reflect.DeepEqual(fv, val)
 		default:
-			return nil, fmt.Errorf("invalid condition")
+			return nil, fmt.Errorf("invalid condition %q: %w", cond, domain.ErrInvalidInput)
 		}
 
 		if statement {
@@ -153,7 +160,7 @@ func (r *MemoryRepo[T]) FindOrderBy(_ context.Context, field string, ord string)
 			return ps[i].GetCreatedDate() > ps[j].GetCreatedDate()
 		})
 	default:
-		return nil, fmt.Errorf("invalid order method. use 'ASC' or 'DESC'")
+		return nil, fmt.Errorf("invalid order method. use 'ASC' or 'DESC': %w", domain.ErrInvalidInput)
 	}
 
 	return ps, nil
@@ -161,7 +168,7 @@ func (r *MemoryRepo[T]) FindOrderBy(_ context.Context, field string, ord string)
 
 func (r *MemoryRepo[T]) Update(_ context.Context, ID uuid.UUID, uf base.UpdateFields) error {
 	if uf == nil {
-		return fmt.Errorf("you cant insert nil")
+		return fmt.Errorf("you cant insert nil: %w", domain.ErrInvalidInput)
 	}
 
 	return r.modify(ID, func(m *T) error {
@@ -180,7 +187,7 @@ func (r *MemoryRepo[T]) Remove(_ context.Context, ID uuid.UUID) error {
 	defer r.mu.Unlock()
 
 	if _, ok := r.data[ID]; !ok {
-		return fmt.Errorf("data doesn't exist")
+		return fmt.Errorf("%s: %w", ID, domain.ErrNotFound)
 	}
 
 	delete(r.data, ID)
@@ -249,7 +256,7 @@ func (r *MemoryRepo[T]) modify(ID uuid.UUID, fn func(m *T) error) error {
 	m, ok := r.data[ID]
 
 	if !ok {
-		return fmt.Errorf("data not found")
+		return fmt.Errorf("%s: %w", ID, domain.ErrNotFound)
 	}
 
 	if err := fn(&m); err != nil {

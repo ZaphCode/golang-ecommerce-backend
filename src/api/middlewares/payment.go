@@ -1,6 +1,8 @@
 package middlewares
 
 import (
+	"errors"
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/ZaphCode/clean-arch/src/services/auth"
 	"github.com/ZaphCode/clean-arch/src/services/payment"
 	"github.com/ZaphCode/clean-arch/src/utils"
@@ -30,7 +32,12 @@ func (m *PaymentMiddleware) CustomerIDRequired(c *fiber.Ctx) error {
 	cusID, err := m.paymSvc.GetOrCreateCustomerID(c.UserContext(), ud.ID)
 
 	if err != nil {
-		return m.RespErr(c, 500, "error getting customer id", err.Error())
+		switch {
+		case errors.Is(err, domain.ErrNotFound):
+			return m.RespErr(c, 404, "user not found")
+		default:
+			return m.RespInternalErr(c, "error getting customer id", err)
+		}
 	}
 
 	c.Locals(utils.LocalCustomerID, cusID)

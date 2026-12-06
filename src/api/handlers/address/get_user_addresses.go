@@ -1,6 +1,8 @@
 package address
 
 import (
+	"errors"
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/ZaphCode/clean-arch/src/services/auth"
 	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/gofiber/fiber/v2"
@@ -28,7 +30,12 @@ func (h *AddressHandler) GetUserAddress(c *fiber.Ctx) error {
 	as, err := h.addrSvc.GetAllByUserID(c.UserContext(), ud.ID)
 
 	if err != nil {
-		return h.RespErr(c, 500, "error getting addresses", err.Error())
+		switch {
+		case errors.Is(err, domain.ErrNotFound):
+			return h.RespErr(c, 404, "user not found")
+		default:
+			return h.RespInternalErr(c, "error getting addresses", err)
+		}
 	}
 
 	return h.RespOK(c, 200, "all address for user", as)

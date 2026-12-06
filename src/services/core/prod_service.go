@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"time"
@@ -29,26 +30,18 @@ func (s *prodService) Create(ctx context.Context, prod *domain.Product) error {
 	ID, err := uuid.NewUUID()
 
 	if err != nil {
-		return fmt.Errorf("error generating uuid: %s", err)
+		return fmt.Errorf("error generating uuid: %w", err)
 	}
 
-	c, err := s.catRepo.FindByField(ctx, "Name", prod.Category)
-
-	if err != nil {
+	if err := s.checkCategory(ctx, prod.Category); err != nil {
 		return err
-	}
-
-	if c == nil {
-		return fmt.Errorf("category %q does not exist", prod.Category)
 	}
 
 	prod.ID = ID
 	prod.CreatedAt = time.Now().Unix()
 	prod.UpdatedAt = time.Now().Unix()
 
-	s.prodRepo.Save(ctx, prod)
-
-	return nil
+	return s.prodRepo.Save(ctx, prod)
 }
 
 func (s *prodService) GetAll(ctx context.Context) ([]domain.Product, error) {
@@ -80,21 +73,19 @@ func (s *prodService) GetByCategory(ctx context.Context, c string) ([]domain.Pro
 }
 
 func (s *prodService) Update(ctx context.Context, ID uuid.UUID, uf base.UpdateFields) error {
-	p, err := s.prodRepo.FindByID(ctx, ID)
-
-	if err != nil || p == nil {
-		return fmt.Errorf("error getting product")
+	if _, err := s.prodRepo.FindByID(ctx, ID); err != nil {
+		return err
 	}
 
 	if v, ok := uf["Category"]; ok {
-		c, err := s.catRepo.FindByField(ctx, "Name", v)
+		name, ok := v.(string)
 
-		if err != nil {
-			return err
+		if !ok {
+			return fmt.Errorf("category must be a string: %w", domain.ErrInvalidInput)
 		}
 
-		if c == nil {
-			return fmt.Errorf("invalid category field. that category does not exist")
+		if err := s.checkCategory(ctx, name); err != nil {
+			return err
 		}
 	}
 
@@ -102,36 +93,16 @@ func (s *prodService) Update(ctx context.Context, ID uuid.UUID, uf base.UpdateFi
 }
 
 func (s *prodService) SetAvailable(ctx context.Context, ID uuid.UUID, avl bool) error {
-	p, err := s.prodRepo.FindByID(ctx, ID)
-
-	if err != nil {
-		return err
-	}
-
-	if p == nil {
-		return fmt.Errorf("product not found")
-	}
-
 	return s.prodRepo.UpdateField(ctx, ID, "Available", avl)
 }
 
 func (s *prodService) Delete(ctx context.Context, ID uuid.UUID) error {
-	p, err := s.prodRepo.FindByID(ctx, ID)
-
-	if err != nil {
-		return err
-	}
-
-	if p == nil {
-		return fmt.Errorf("product not found")
-	}
-
 	return s.prodRepo.Remove(ctx, ID)
 }
 
 func (s *prodService) CalculateTotalPrice(ctx context.Context, ops []domain.OrderProduct) (int64, error) {
 	if len(ops) == 0 || ops == nil {
-		return 0, fmt.Errorf("missing products")
+		return 0, fmt.Errorf("missing products: %w", domain.ErrInvalidInput)
 	}
 
 	var total float32 = 0
@@ -139,12 +110,13 @@ func (s *prodService) CalculateTotalPrice(ctx context.Context, ops []domain.Orde
 	for _, op := range ops {
 		p, err := s.prodRepo.FindByID(ctx, op.ID)
 
-		if err != nil {
-			return 0, err
+		// A missing product is a bad request body, not a missing resource.
+		if errors.Is(err, domain.ErrNotFound) {
+			return 0, fmt.Errorf("product %s not found: %w", op.ID, domain.ErrInvalidInput)
 		}
 
-		if p == nil {
-			return 0, fmt.Errorf("product %s not found", op.ID.String())
+		if err != nil {
+			return 0, err
 		}
 
 		var price float32 = float32(p.Price) * ((float32(100) - float32(p.DiscountRate)) / 100) * float32(op.Quantity)
@@ -153,4 +125,15 @@ func (s *prodService) CalculateTotalPrice(ctx context.Context, ops []domain.Orde
 	}
 
 	return int64(total), nil
+}
+
+// checkCategory returns domain.ErrInvalidInput when the category doesn't exist.
+func (s *prodService) checkCategory(ctx context.Context, name string) error {
+	_, err := s.catRepo.FindByField(ctx, "Name", name)
+
+	if errors.Is(err, domain.ErrNotFound) {
+		return fmt.Errorf("category %q does not exist: %w", name, domain.ErrInvalidInput)
+	}
+
+	return err
 }

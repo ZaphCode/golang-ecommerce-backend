@@ -47,7 +47,7 @@ func (h *AuthHandler) SignIn(c *fiber.Ctx) error {
 		case errors.Is(err, domain.ErrUnauthorized):
 			return h.RespErr(c, 401, "invalid credentials")
 		default:
-			return h.RespErr(c, 500, "error getting user", err.Error())
+			return h.RespInternalErr(c, "invalid credentials", err)
 		}
 	}
 

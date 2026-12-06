@@ -1,7 +1,9 @@
 package user
 
 import (
+	"errors"
 	"github.com/ZaphCode/clean-arch/src/api/dtos"
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 )
@@ -42,13 +44,18 @@ func (h *UserHandler) UpdateUser(c *fiber.Ctx) error {
 	uf := body.AdaptToUpdateFields()
 
 	if err := h.usrSvc.Update(c.UserContext(), uid, uf); err != nil {
-		return h.RespErr(c, 500, "create user error", err.Error())
+		switch {
+		case errors.Is(err, domain.ErrNotFound):
+			return h.RespErr(c, 404, "user not found")
+		default:
+			return h.RespInternalErr(c, "error updating user", err)
+		}
 	}
 
 	upUsr, err := h.usrSvc.GetByID(c.UserContext(), uid)
 
 	if err != nil {
-		return h.RespErr(c, 500, "retriving updated user error", err.Error())
+		return h.RespInternalErr(c, "retriving updated user error", err)
 	}
 
 	return h.RespOK(c, 200, "user updated!", upUsr)

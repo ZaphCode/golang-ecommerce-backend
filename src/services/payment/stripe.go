@@ -39,7 +39,7 @@ func (s *stripeServiceImpl) MakePayment(ctx context.Context, cusID, pmID string,
 
 	if pm.Customer != nil {
 		if pm.Customer.ID != cusID {
-			return fmt.Errorf("this payment method is associated to another customer")
+			return fmt.Errorf("this payment method is associated to another customer: %w", domain.ErrForbidden)
 		}
 	}
 
@@ -64,8 +64,8 @@ func (s *stripeServiceImpl) MakePayment(ctx context.Context, cusID, pmID string,
 func (s *stripeServiceImpl) GetOrCreateCustomerID(ctx context.Context, uid uuid.UUID) (string, error) {
 	usr, err := s.usrRepo.FindByID(ctx, uid)
 
-	if usr == nil || err != nil {
-		return "", fmt.Errorf("error getting user")
+	if err != nil {
+		return "", fmt.Errorf("error getting user: %w", err)
 	}
 
 	if usr.CustomerID != "" {
@@ -82,11 +82,11 @@ func (s *stripeServiceImpl) GetOrCreateCustomerID(ctx context.Context, uid uuid.
 	cus, err := customer.New(params)
 
 	if err != nil {
-		return "", fmt.Errorf("error creating customer: %s", err.Error())
+		return "", fmt.Errorf("error creating customer: %w", err)
 	}
 
 	if err := s.usrRepo.UpdateField(ctx, uid, "CustomerID", cus.ID); err != nil {
-		return "", fmt.Errorf("error updating customer id")
+		return "", fmt.Errorf("error updating customer id: %w", err)
 	}
 
 	return cus.ID, nil
@@ -181,7 +181,7 @@ func (s *stripeServiceImpl) createPaymentIntent(ctx context.Context, cusID strin
 	pi, err := paymentintent.New(params)
 
 	if err != nil {
-		return "", fmt.Errorf("error creating payment intent: %s", err.Error())
+		return "", fmt.Errorf("error creating payment intent: %w", err)
 	}
 
 	return pi.ID, nil

@@ -41,14 +41,14 @@ func TestUpdateAddress(t *testing.T) {
 			Path:       "/" + uuid.New().String(),
 			Body:       dtos.UpdateAddressDTO{},
 			Locals:     authAs(utils.UserExp1),
-			WantStatus: http.StatusInternalServerError,
+			WantStatus: http.StatusNotFound,
 		},
 		{
 			Desc:       "user is not the owner",
 			Path:       "/" + utils.AddrExp1.ID.String(),
 			Body:       dtos.UpdateAddressDTO{Country: "México"},
 			Locals:     authAs(utils.UserExp2),
-			WantStatus: http.StatusInternalServerError,
+			WantStatus: http.StatusNotFound,
 		},
 		{
 			Desc: "update address success",

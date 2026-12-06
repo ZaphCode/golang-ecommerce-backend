@@ -1,7 +1,9 @@
 package product
 
 import (
+	"errors"
 	"github.com/ZaphCode/clean-arch/src/api/dtos"
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 )
@@ -42,7 +44,14 @@ func (h *ProductHandler) UpdateProduct(c *fiber.Ctx) error {
 	uf := body.AdaptToUpdateFields()
 
 	if err := h.prodSvc.Update(c.UserContext(), uid, uf); err != nil {
-		return h.RespErr(c, 500, "error updating product", err.Error())
+		switch {
+		case errors.Is(err, domain.ErrNotFound):
+			return h.RespErr(c, 404, "product not found")
+		case errors.Is(err, domain.ErrInvalidInput):
+			return h.RespErr(c, 400, "the category does not exist")
+		default:
+			return h.RespInternalErr(c, "error updating product", err)
+		}
 	}
 
 	return h.RespOK(c, 200, "product updated")

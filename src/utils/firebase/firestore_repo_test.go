@@ -138,7 +138,7 @@ func (s *FirestoreRepoSuite) TestFirestoreRepo_FindByID() {
 			desc:     "model that doest't exist",
 			id:       uuid.New(),
 			wantUser: false,
-			wantErr:  false,
+			wantErr:  true,
 		},
 		{
 			desc:     "model that exists",
@@ -184,7 +184,7 @@ func (s *FirestoreRepoSuite) TestFirestoreRepo_FindByField() {
 		},
 		{
 			desc:      "model not found",
-			wantErr:   false,
+			wantErr:   true,
 			wantModel: false,
 			field:     "Name",
 			val:       "tomas",

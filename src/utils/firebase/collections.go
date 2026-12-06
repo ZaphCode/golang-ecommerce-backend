@@ -7,4 +7,6 @@ const (
 	AddrColl  = "addresses"
 	OrderColl = "orders"
 	CategColl = "categories"
+
+	PassResetColl = "password_resets"
 )

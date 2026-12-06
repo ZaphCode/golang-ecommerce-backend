@@ -21,6 +21,7 @@ import (
 	"github.com/ZaphCode/clean-arch/src/repositories/address"
 	"github.com/ZaphCode/clean-arch/src/repositories/category"
 	"github.com/ZaphCode/clean-arch/src/repositories/order"
+	"github.com/ZaphCode/clean-arch/src/repositories/passreset"
 	"github.com/ZaphCode/clean-arch/src/repositories/product"
 	"github.com/ZaphCode/clean-arch/src/repositories/user"
 	"github.com/ZaphCode/clean-arch/src/services/auth"
@@ -67,6 +68,7 @@ func setServerConfiguration(server *api.Server, cfg config.Config) {
 		catRepo  domain.CategoryRepository
 		addrRepo domain.AddressRepository
 		ordRepo  domain.OrderRepository
+		passRepo domain.PasswordResetRepository
 	)
 
 	if len(os.Args) > 1 && os.Args[1] == "dev" {
@@ -82,6 +84,7 @@ func setServerConfiguration(server *api.Server, cfg config.Config) {
 		addrRepo = address.NewJSONAddressRepository("db/addresses.json")
 		//ordRepo = order.NewMemoryOrderRepository()
 		ordRepo = order.NewJSONOrderRepository("db/orders.json")
+		passRepo = passreset.NewJSONPasswordResetRepository("db/password_resets.json")
 	} else {
 		//* Production
 		client := firebase.GetFirestoreClient(config.GetFirebaseApp())
@@ -90,6 +93,7 @@ func setServerConfiguration(server *api.Server, cfg config.Config) {
 		catRepo = category.NewFirestoreCategoryRepository(client, firebase.CategColl)
 		addrRepo = address.NewFirestoreAddressRepository(client, firebase.AddrColl)
 		ordRepo = order.NewFirestoreOrderRepository(client, firebase.OrderColl)
+		passRepo = passreset.NewFirestorePasswordResetRepository(client, firebase.PassResetColl)
 	}
 
 	//* Services
@@ -100,6 +104,7 @@ func setServerConfiguration(server *api.Server, cfg config.Config) {
 	ordSvc := core.NewOrderService(ordRepo, addrRepo, prodRepo)
 	pmSvc := payment.NewStripePaymentService(cfg.Stripe.SecretKey, userRepo)
 	emailSvc := email.NewSmtpEmailService()
+	resetSvc := core.NewPasswordResetService(userSvc, passRepo, emailSvc, cfg.Api.ChangepassSecret)
 	vldSvc := validation.NewValidationService()
 	jwtSvc := auth.NewJWTService()
 
@@ -110,7 +115,7 @@ func setServerConfiguration(server *api.Server, cfg config.Config) {
 	// Handlers
 	usrHdlr := userHandler.NewUserHandler(userSvc, vldSvc)
 	addrHdlr := addressHandler.NewAddressHandler(userSvc, addrSvc, vldSvc)
-	authHdlr := authHandler.NewAuthHandler(userSvc, emailSvc, jwtSvc, vldSvc)
+	authHdlr := authHandler.NewAuthHandler(userSvc, resetSvc, emailSvc, jwtSvc, vldSvc)
 	prodHdlr := productHandler.NewProductHandler(prodSvc, catSvc, vldSvc)
 	catHdlr := categoryHandler.NewCategoryHandler(prodSvc, catSvc, vldSvc)
 	cardHdlr := cardHandler.NewCardHandler(userSvc, pmSvc, vldSvc)

@@ -16,7 +16,7 @@ func (h *UserHandler) GetUsers(c *fiber.Ctx) error {
 	users, err := h.usrSvc.GetAll(c.UserContext())
 
 	if err != nil {
-		return h.RespErr(c, 500, "error getting users", err.Error())
+		return h.RespInternalErr(c, "error getting users", err)
 	}
 
 	return h.RespOK(c, 200, "all users", users)

@@ -37,7 +37,7 @@ func TestCreateUser(t *testing.T) {
 				Role:     "user",
 				Age:      23,
 			},
-			WantStatus: http.StatusInternalServerError,
+			WantStatus: http.StatusConflict,
 		},
 		{
 			Desc: "create user success",

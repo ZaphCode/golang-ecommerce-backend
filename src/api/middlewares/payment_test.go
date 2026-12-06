@@ -29,7 +29,7 @@ func TestCustomerIDRequired(t *testing.T) {
 		{
 			Desc:       "user not found",
 			Locals:     authAs(unknownUser),
-			WantStatus: http.StatusInternalServerError,
+			WantStatus: http.StatusNotFound,
 		},
 		{
 			Desc:       "user with customer id",

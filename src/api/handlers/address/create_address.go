@@ -1,7 +1,9 @@
 package address
 
 import (
+	"errors"
 	"github.com/ZaphCode/clean-arch/src/api/dtos"
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/ZaphCode/clean-arch/src/services/auth"
 	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/gofiber/fiber/v2"
@@ -41,7 +43,12 @@ func (h *AddressHandler) CreateAddress(c *fiber.Ctx) error {
 	addr := body.AdaptToAddress(ud.ID)
 
 	if err := h.addrSvc.Create(c.UserContext(), &addr); err != nil {
-		return h.RespErr(c, 500, "error saving address", err.Error())
+		switch {
+		case errors.Is(err, domain.ErrNotFound):
+			return h.RespErr(c, 404, "user not found")
+		default:
+			return h.RespInternalErr(c, "error saving address", err)
+		}
 	}
 
 	return h.RespOK(c, 201, "address saved", addr)

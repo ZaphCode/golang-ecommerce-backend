@@ -2,6 +2,7 @@ package utils
 
 import (
 	"context"
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"path/filepath"
 	"testing"
@@ -110,7 +111,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_FindByID() {
 			desc:     "model that doest't exist",
 			id:       uuid.New(),
 			wantUser: false,
-			wantErr:  false,
+			wantErr:  true,
 		},
 		{
 			desc:     "model that exists",
@@ -150,7 +151,7 @@ func (s *MemoryRepoSuite) TestMemoryRepo_FindByField() {
 		},
 		{
 			desc:      "model not found",
-			wantErr:   false,
+			wantErr:   true,
 			wantModel: false,
 			field:     "Name",
 			val:       "tomas",
@@ -387,6 +388,6 @@ func (s *MemoryRepoSuite) TestMemoryRepo_Persistence() {
 
 	again, err := NewMemoryRepo[ExampleModel](path).FindByID(context.Background(), ExampleModel1.ID)
 
-	s.NoError(err, "should not be error")
+	s.ErrorIs(err, domain.ErrNotFound, "removal should be persisted")
 	s.Nil(again, "removal should be persisted")
 }

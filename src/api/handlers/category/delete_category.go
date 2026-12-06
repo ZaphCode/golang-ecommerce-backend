@@ -1,6 +1,8 @@
 package category
 
 import (
+	"errors"
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 )
@@ -27,7 +29,14 @@ func (h *CategoryHandler) DeleteCategory(c *fiber.Ctx) error {
 	}
 
 	if err := h.catSvc.Delete(c.UserContext(), uid); err != nil {
-		return h.RespErr(c, 500, "error creating category", err.Error())
+		switch {
+		case errors.Is(err, domain.ErrNotFound):
+			return h.RespErr(c, 404, "category not found")
+		case errors.Is(err, domain.ErrConflict):
+			return h.RespErr(c, 409, "the category has related products")
+		default:
+			return h.RespInternalErr(c, "error deleting category", err)
+		}
 	}
 
 	return h.RespOK(c, 200, "category deleted")

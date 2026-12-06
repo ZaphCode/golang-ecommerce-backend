@@ -1,11 +1,13 @@
 package auth
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
 
 	"github.com/ZaphCode/clean-arch/config"
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/ZaphCode/clean-arch/src/services/auth"
 	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/gofiber/fiber/v2"
@@ -56,20 +58,20 @@ func (h *AuthHandler) SignInWihOAuth(c *fiber.Ctx) error {
 	oauthUser, err := oauthSvc.GetOAuthUser(c.UserContext(), code)
 
 	if err != nil {
-		return h.RespErr(c, 500, "error getting user from "+provider, err.Error())
+		return h.RespInternalErr(c, "error getting user from "+provider, err)
 	}
 
 	user, err := h.usrSvc.GetByEmail(c.UserContext(), oauthUser.Email)
 
-	if err != nil {
-		return h.RespErr(c, 500, "searching user error", err.Error())
+	if errors.Is(err, domain.ErrNotFound) {
+		if err := h.usrSvc.Create(c.UserContext(), oauthUser); err != nil {
+			return h.RespInternalErr(c, "creating user error", err)
+		}
+		user, err = oauthUser, nil
 	}
 
-	if user == nil {
-		if err := h.usrSvc.Create(c.UserContext(), oauthUser); err != nil {
-			return h.RespErr(c, 500, "creating user error", err.Error())
-		}
-		user = oauthUser
+	if err != nil {
+		return h.RespInternalErr(c, "searching user error", err)
 	}
 
 	// if !user.VerifiedEmail {

@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -25,20 +26,20 @@ func NewCategoryService(
 }
 
 func (s *categoryService) Create(ctx context.Context, c *domain.Category) error {
-	cat, err := s.GetByName(ctx, c.Name)
+	_, err := s.GetByName(ctx, c.Name)
 
-	if err != nil {
-		return err
+	if err == nil {
+		return fmt.Errorf("category %q: %w", c.Name, domain.ErrAlreadyExists)
 	}
 
-	if cat != nil {
-		return fmt.Errorf("that category already exists")
+	if !errors.Is(err, domain.ErrNotFound) {
+		return err
 	}
 
 	ID, err := uuid.NewUUID()
 
 	if err != nil {
-		return fmt.Errorf("error generating uuid: %s", err)
+		return fmt.Errorf("error generating uuid: %w", err)
 	}
 
 	c.ID = ID
@@ -57,13 +58,7 @@ func (s *categoryService) GetByID(ctx context.Context, ID uuid.UUID) (*domain.Ca
 }
 
 func (s *categoryService) GetByName(ctx context.Context, n string) (*domain.Category, error) {
-	cat, err := s.catRepo.FindByField(ctx, "Name", n)
-
-	if err != nil {
-		return nil, err
-	}
-
-	return cat, nil
+	return s.catRepo.FindByField(ctx, "Name", n)
 }
 
 func (s *categoryService) Delete(ctx context.Context, ID uuid.UUID) error {
@@ -73,10 +68,6 @@ func (s *categoryService) Delete(ctx context.Context, ID uuid.UUID) error {
 		return err
 	}
 
-	if c == nil {
-		return fmt.Errorf("category not found")
-	}
-
 	ps, err := s.prodRepo.FindWhere(ctx, "Category", "==", c.Name)
 
 	if err != nil {
@@ -84,7 +75,7 @@ func (s *categoryService) Delete(ctx context.Context, ID uuid.UUID) error {
 	}
 
 	if len(ps) > 0 {
-		return fmt.Errorf("cannot remove %q category because it has products related", c.Name)
+		return fmt.Errorf("cannot remove %q category because it has products related: %w", c.Name, domain.ErrConflict)
 	}
 
 	return s.catRepo.Remove(ctx, ID)

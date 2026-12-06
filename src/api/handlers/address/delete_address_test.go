@@ -27,13 +27,13 @@ func TestDeleteAddress(t *testing.T) {
 			Desc:       "address not found",
 			Path:       "/" + uuid.New().String(),
 			Locals:     authAs(utils.UserExp1),
-			WantStatus: http.StatusInternalServerError,
+			WantStatus: http.StatusNotFound,
 		},
 		{
 			Desc:       "user is not the owner",
 			Path:       "/" + utils.AddrExp2.ID.String(),
 			Locals:     authAs(utils.UserExp2),
-			WantStatus: http.StatusInternalServerError,
+			WantStatus: http.StatusNotFound,
 		},
 		{
 			Desc:       "delete address success",

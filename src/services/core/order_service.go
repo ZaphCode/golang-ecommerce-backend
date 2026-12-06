@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -31,11 +32,21 @@ func (s *orderService) Create(ctx context.Context, ord *domain.Order) error {
 	ID, err := uuid.NewUUID()
 
 	if err != nil {
-		return fmt.Errorf("error generating uuid: %s", err)
+		return fmt.Errorf("error generating uuid: %w", err)
 	}
 
-	if addr, err := s.addrRepo.FindByID(ctx, ord.AddressID); err != nil || addr == nil {
-		return fmt.Errorf("invalid address id")
+	addr, err := s.addrRepo.FindByID(ctx, ord.AddressID)
+
+	if errors.Is(err, domain.ErrNotFound) {
+		return fmt.Errorf("address %s not found: %w", ord.AddressID, domain.ErrInvalidInput)
+	}
+
+	if err != nil {
+		return fmt.Errorf("error getting address: %w", err)
+	}
+
+	if addr.UserID != ord.UserID {
+		return fmt.Errorf("address %s doesn't belong to the user: %w", ord.AddressID, domain.ErrInvalidInput)
 	}
 
 	ord.ID = ID
@@ -51,8 +62,8 @@ func (s *orderService) Create(ctx context.Context, ord *domain.Order) error {
 }
 
 // GetDetailedByID returns the order with its address and products loaded.
-// It returns (nil, nil) when the order doesn't exist or doesn't belong to userID,
-// so callers can't tell other users' orders apart from missing ones.
+// It returns domain.ErrNotFound when the order doesn't exist or doesn't belong
+// to userID, so callers can't tell other users' orders apart from missing ones.
 func (s *orderService) GetDetailedByID(ctx context.Context, ID, userID uuid.UUID) (*domain.DetailedOrder, error) {
 	ord, err := s.ordRepo.FindByID(ctx, ID)
 
@@ -60,39 +71,39 @@ func (s *orderService) GetDetailedByID(ctx context.Context, ID, userID uuid.UUID
 		return nil, fmt.Errorf("error getting order: %w", err)
 	}
 
-	// Repositories return (nil, nil) when the resource doesn't exist.
-	if ord == nil || ord.UserID != userID {
-		return nil, nil
+	if ord.UserID != userID {
+		return nil, fmt.Errorf("order %s: %w", ID, domain.ErrNotFound)
 	}
 
 	detailedOrder := domain.DetailedOrder{Order: *ord}
 
 	addr, err := s.addrRepo.FindByID(ctx, ord.AddressID)
 
-	if err != nil {
-		return nil, fmt.Errorf("error getting address: %w", err)
-	}
-
 	// The address may have been deleted after the order was placed:
 	// keep the order and leave the address empty.
-	if addr != nil {
+	switch {
+	case err == nil:
 		detailedOrder.Address = *addr
+	case !errors.Is(err, domain.ErrNotFound):
+		return nil, fmt.Errorf("error getting address: %w", err)
 	}
 
 	for _, op := range ord.Products {
 		prod, err := s.prodRepo.FindByID(ctx, op.ID)
 
+		// Skip products that no longer exist instead of failing the whole order.
+		if errors.Is(err, domain.ErrNotFound) {
+			continue
+		}
+
 		if err != nil {
 			return nil, fmt.Errorf("error getting product: %w", err)
 		}
 
-		// Skip products that no longer exist instead of failing the whole order.
-		if prod != nil {
-			detailedOrder.Products = append(detailedOrder.Products, domain.DetailedOrderProduct{
-				Product:  *prod,
-				Quantity: op.Quantity,
-			})
-		}
+		detailedOrder.Products = append(detailedOrder.Products, domain.DetailedOrderProduct{
+			Product:  *prod,
+			Quantity: op.Quantity,
+		})
 	}
 
 	return &detailedOrder, nil

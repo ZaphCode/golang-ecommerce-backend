@@ -1,6 +1,8 @@
 package auth
 
 import (
+	"errors"
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/ZaphCode/clean-arch/src/services/auth"
 	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/gofiber/fiber/v2"
@@ -28,7 +30,12 @@ func (h *AuthHandler) GetAuthUser(c *fiber.Ctx) error {
 	user, err := h.usrSvc.GetByID(c.UserContext(), ud.ID)
 
 	if err != nil {
-		return h.RespErr(c, 500, "internal server error")
+		switch {
+		case errors.Is(err, domain.ErrNotFound):
+			return h.RespErr(c, 404, "user not found")
+		default:
+			return h.RespInternalErr(c, "error getting auth user", err)
+		}
 	}
 
 	return h.RespOK(c, 200, "auth user", user)

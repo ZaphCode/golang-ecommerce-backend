@@ -11,6 +11,7 @@ import (
 type AuthHandler struct {
 	utils.Handler
 	usrSvc   domain.UserService
+	resetSvc domain.PasswordResetService
 	emailSvc email.EmailService
 	jwtSvc   auth.JWTService
 	vldSvc   validation.ValidationService
@@ -18,12 +19,14 @@ type AuthHandler struct {
 
 func NewAuthHandler(
 	usrSvc domain.UserService,
+	resetSvc domain.PasswordResetService,
 	emailSvc email.EmailService,
 	jwtSvc auth.JWTService,
 	vldSvc validation.ValidationService,
 ) *AuthHandler {
 	return &AuthHandler{
 		usrSvc:   usrSvc,
+		resetSvc: resetSvc,
 		emailSvc: emailSvc,
 		jwtSvc:   jwtSvc,
 		vldSvc:   vldSvc,

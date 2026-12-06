@@ -1,6 +1,7 @@
 package utils
 
 import (
+	"log"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -74,6 +75,13 @@ func (Handler) RespValErr(c *fiber.Ctx, code int, msg string, errors error) erro
 	}
 
 	return c.Status(code).JSON(res)
+}
+
+// RespInternalErr logs err and answers a 500 with a generic detail, so
+// internal errors (Firestore, crypto, Stripe...) never reach the client.
+func (h Handler) RespInternalErr(c *fiber.Ctx, msg string, err error) error {
+	log.Printf("[%s %s] %s: %v", c.Method(), c.Path(), msg, err)
+	return h.RespErr(c, fiber.StatusInternalServerError, msg, "something went wrong")
 }
 
 type Headers map[string]string

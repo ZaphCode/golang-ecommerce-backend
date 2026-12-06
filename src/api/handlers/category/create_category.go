@@ -1,7 +1,9 @@
 package category
 
 import (
+	"errors"
 	"github.com/ZaphCode/clean-arch/src/api/dtos"
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -34,7 +36,12 @@ func (h *CategoryHandler) CreateCategory(c *fiber.Ctx) error {
 	cat := body.AdaptToCategory()
 
 	if err := h.catSvc.Create(c.UserContext(), &cat); err != nil {
-		return h.RespErr(c, 500, "error creating category", err.Error())
+		switch {
+		case errors.Is(err, domain.ErrAlreadyExists):
+			return h.RespErr(c, 409, "category already exists")
+		default:
+			return h.RespInternalErr(c, "error creating category", err)
+		}
 	}
 
 	return h.RespOK(c, 201, "category created", cat)

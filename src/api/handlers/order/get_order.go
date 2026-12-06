@@ -1,9 +1,11 @@
 package order
 
 import (
+	"errors"
 	"github.com/ZaphCode/clean-arch/src/utils"
 	"net/http"
 
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/ZaphCode/clean-arch/src/services/auth"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
@@ -38,11 +40,12 @@ func (h *OrderHandler) GetOrderById(c *fiber.Ctx) error {
 	do, err := h.ordSvc.GetDetailedByID(c.UserContext(), uid, ud.ID)
 
 	if err != nil {
-		return h.RespErr(c, http.StatusInternalServerError, "internal server error", "error getting user order")
-	}
-
-	if do == nil {
-		return h.RespErr(c, http.StatusNotFound, "order not found")
+		switch {
+		case errors.Is(err, domain.ErrNotFound):
+			return h.RespErr(c, 404, "order not found")
+		default:
+			return h.RespInternalErr(c, "error getting order", err)
+		}
 	}
 
 	return h.RespOK(c, http.StatusOK, "order", do)

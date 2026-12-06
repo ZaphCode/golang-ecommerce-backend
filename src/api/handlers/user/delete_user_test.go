@@ -20,7 +20,7 @@ func TestDeleteUser(t *testing.T) {
 		{
 			Desc:       "user not found",
 			Path:       "/" + uuid.New().String(),
-			WantStatus: http.StatusInternalServerError,
+			WantStatus: http.StatusNotFound,
 		},
 		{
 			Desc:       "delete user success",
@@ -30,7 +30,7 @@ func TestDeleteUser(t *testing.T) {
 		{
 			Desc:       "user already deleted",
 			Path:       "/" + utils.UserExp2.ID.String(),
-			WantStatus: http.StatusInternalServerError,
+			WantStatus: http.StatusNotFound,
 		},
 	}
 

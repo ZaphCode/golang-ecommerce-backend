@@ -54,7 +54,7 @@ func TestCreateOrder(t *testing.T) {
 			Desc:       "address does not exist",
 			Body:       dtos.NewOrderDTO{PaymentID: newPM, AddressID: utils.UserAdmin.ID, Products: products},
 			Locals:     authAs(utils.UserExp1),
-			WantStatus: http.StatusInternalServerError,
+			WantStatus: http.StatusBadRequest,
 		},
 		{
 			Desc:       "invalid payment method",
@@ -66,7 +66,7 @@ func TestCreateOrder(t *testing.T) {
 			Desc:       "card saved by another customer",
 			Body:       dtos.NewOrderDTO{PaymentID: savedPM, AddressID: utils.AddrExp1.ID, Products: products},
 			Locals:     authWithCustomer(utils.UserExp1, "cus_NomqrSHuyzac8E"),
-			WantStatus: http.StatusInternalServerError,
+			WantStatus: http.StatusForbidden,
 		},
 		{
 			Desc:       "create order success with new card",

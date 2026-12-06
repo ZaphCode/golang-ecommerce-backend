@@ -35,7 +35,7 @@ func TestSignUp(t *testing.T) {
 				Username: "Zaphkiel 33",
 				Age:      24,
 			},
-			WantStatus: http.StatusInternalServerError,
+			WantStatus: http.StatusConflict,
 		},
 		{
 			Desc: "sign up success",

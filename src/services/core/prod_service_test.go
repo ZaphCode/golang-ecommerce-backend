@@ -119,7 +119,7 @@ func (s *ProductServiceSuite) TestProductService_GetByID() {
 		{
 			desc:     "not found",
 			id:       uuid.New(),
-			wantErr:  false,
+			wantErr:  true,
 			wantProd: false,
 		},
 	}

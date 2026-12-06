@@ -2,8 +2,10 @@ package order
 
 import (
 	"context"
+	"errors"
 
 	"github.com/ZaphCode/clean-arch/src/api/dtos"
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/ZaphCode/clean-arch/src/services/auth"
 	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/gofiber/fiber/v2"
@@ -45,19 +47,34 @@ func (h *OrderHandler) CreateOrder(c *fiber.Ctx) error {
 	price, err := h.prodSvc.CalculateTotalPrice(c.UserContext(), body.Products)
 
 	if err != nil {
-		return h.RespErr(c, 400, "some product are invalid", err.Error())
+		switch {
+		case errors.Is(err, domain.ErrInvalidInput):
+			return h.RespErr(c, 400, "some products are invalid")
+		default:
+			return h.RespInternalErr(c, "some product are invalid", err)
+		}
 	}
 
 	order := body.AdaptToOrder(price, usrData.ID)
 
 	if err := h.ordSvc.Create(c.UserContext(), &order); err != nil {
-		return h.RespErr(c, 500, "error creating order", err.Error())
+		switch {
+		case errors.Is(err, domain.ErrInvalidInput):
+			return h.RespErr(c, 400, "invalid address")
+		default:
+			return h.RespInternalErr(c, "error creating order", err)
+		}
 	}
 
 	err = h.pmSvc.MakePayment(c.UserContext(), cusID, body.PaymentID, price)
 
 	if err != nil {
-		return h.RespErr(c, 500, "error making the payment", err.Error())
+		switch {
+		case errors.Is(err, domain.ErrForbidden):
+			return h.RespErr(c, 403, "the payment method belongs to another customer")
+		default:
+			return h.RespInternalErr(c, "error making the payment", err)
+		}
 	}
 
 	go func() {

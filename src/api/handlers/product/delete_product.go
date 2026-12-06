@@ -1,6 +1,8 @@
 package product
 
 import (
+	"errors"
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 )
@@ -26,7 +28,12 @@ func (h *ProductHandler) DeleteProduct(c *fiber.Ctx) error {
 	}
 
 	if err := h.prodSvc.Delete(c.UserContext(), uid); err != nil {
-		return h.RespErr(c, 500, "error deleting product", err.Error())
+		switch {
+		case errors.Is(err, domain.ErrNotFound):
+			return h.RespErr(c, 404, "product not found")
+		default:
+			return h.RespInternalErr(c, "error deleting product", err)
+		}
 	}
 
 	return h.RespOK(c, 200, "product deleted")

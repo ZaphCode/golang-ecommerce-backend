@@ -1,6 +1,8 @@
 package user
 
 import (
+	"errors"
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 )
@@ -26,7 +28,12 @@ func (h *UserHandler) DeleteUser(c *fiber.Ctx) error {
 	}
 
 	if err := h.usrSvc.Delete(c.UserContext(), uid); err != nil {
-		return h.RespErr(c, 500, "error deleting user", err.Error())
+		switch {
+		case errors.Is(err, domain.ErrNotFound):
+			return h.RespErr(c, 404, "user not found")
+		default:
+			return h.RespInternalErr(c, "error deleting user", err)
+		}
 	}
 
 	return h.RespOK(c, 200, "user deleted")

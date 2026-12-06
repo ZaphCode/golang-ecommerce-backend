@@ -20,7 +20,7 @@ func TestDeleteProduct(t *testing.T) {
 		{
 			Desc:       "product not found",
 			Path:       "/" + uuid.New().String(),
-			WantStatus: http.StatusInternalServerError,
+			WantStatus: http.StatusNotFound,
 		},
 		{
 			Desc:       "delete product success",
@@ -30,7 +30,7 @@ func TestDeleteProduct(t *testing.T) {
 		{
 			Desc:       "product already deleted",
 			Path:       "/" + utils.ProductExp1.ID.String(),
-			WantStatus: http.StatusInternalServerError,
+			WantStatus: http.StatusNotFound,
 		},
 	}
 

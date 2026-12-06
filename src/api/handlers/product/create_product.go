@@ -1,7 +1,9 @@
 package product
 
 import (
+	"errors"
 	"github.com/ZaphCode/clean-arch/src/api/dtos"
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -34,7 +36,12 @@ func (h *ProductHandler) CreateProduct(c *fiber.Ctx) error {
 	prod := body.AdaptToProduct()
 
 	if err := h.prodSvc.Create(c.UserContext(), &prod); err != nil {
-		return h.RespErr(c, 500, "error creating product", err.Error())
+		switch {
+		case errors.Is(err, domain.ErrInvalidInput):
+			return h.RespErr(c, 400, "the category does not exist")
+		default:
+			return h.RespInternalErr(c, "error creating product", err)
+		}
 	}
 
 	return h.RespOK(c, 201, "product created", prod)

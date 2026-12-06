@@ -37,13 +37,13 @@ func TestUpdateProduct(t *testing.T) {
 			Desc:       "product not found",
 			Path:       "/" + uuid.New().String(),
 			Body:       dtos.UpdateProductDTO{DiscountRate: utils.PTR[int64](10)},
-			WantStatus: http.StatusInternalServerError,
+			WantStatus: http.StatusNotFound,
 		},
 		{
 			Desc:       "category to update does not exist",
 			Path:       "/" + utils.ProductExp2.ID.String(),
 			Body:       dtos.UpdateProductDTO{Category: "toys"},
-			WantStatus: http.StatusInternalServerError,
+			WantStatus: http.StatusBadRequest,
 		},
 		{
 			Desc: "update product success",

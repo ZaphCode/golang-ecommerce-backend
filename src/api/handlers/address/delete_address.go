@@ -1,6 +1,8 @@
 package address
 
 import (
+	"errors"
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/ZaphCode/clean-arch/src/services/auth"
 	"github.com/ZaphCode/clean-arch/src/utils"
 	"github.com/gofiber/fiber/v2"
@@ -34,7 +36,12 @@ func (h *AddressHandler) DeleteAddress(c *fiber.Ctx) error {
 	}
 
 	if err := h.addrSvc.Delete(c.UserContext(), uid, ud.ID); err != nil {
-		return h.RespErr(c, 500, "error deleting address", err.Error())
+		switch {
+		case errors.Is(err, domain.ErrNotFound):
+			return h.RespErr(c, 404, "address not found")
+		default:
+			return h.RespInternalErr(c, "error deleting address", err)
+		}
 	}
 
 	return h.RespOK(c, 200, "address deleted")

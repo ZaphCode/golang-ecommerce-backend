@@ -26,7 +26,7 @@ func (h *CardHandler) GetUserCards(c *fiber.Ctx) error {
 	cs, err := h.pmSvc.GetCustomerCards(c.UserContext(), cusID)
 
 	if err != nil {
-		return h.RespErr(c, 500, "error getting cards", err.Error())
+		return h.RespInternalErr(c, "error getting cards", err)
 	}
 
 	return h.RespOK(c, 200, "all cards for user", cs)

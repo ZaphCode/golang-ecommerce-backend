@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"time"
@@ -22,26 +23,26 @@ func NewUserService(usrRepo domain.UserRepository) domain.UserService {
 }
 
 func (s *userService) Create(ctx context.Context, user *domain.User) error {
-	eusr, err := s.usrRepo.FindByField(ctx, "Email", user.Email)
+	_, err := s.usrRepo.FindByField(ctx, "Email", user.Email)
 
-	if err != nil {
-		return fmt.Errorf("internal server error: %s", err)
+	if err == nil {
+		return fmt.Errorf("email %q taken: %w", user.Email, domain.ErrAlreadyExists)
 	}
 
-	if eusr != nil {
-		return fmt.Errorf("email taken")
+	if !errors.Is(err, domain.ErrNotFound) {
+		return fmt.Errorf("error checking email: %w", err)
 	}
 
 	ID, err := uuid.NewUUID()
 
 	if err != nil {
-		return fmt.Errorf("uuid generation error: %s", err)
+		return fmt.Errorf("uuid generation error: %w", err)
 	}
 
 	hash, err := bcrypt.GenerateFromPassword([]byte(user.Password), bcrypt.DefaultCost)
 
 	if err != nil {
-		return fmt.Errorf("error hashing password: %s", err)
+		return fmt.Errorf("error hashing password: %w", err)
 	}
 
 	user.ID = ID
@@ -116,11 +117,7 @@ func (s *userService) GetByCredentials(ctx context.Context, email, password stri
 	user, err := s.usrRepo.FindByField(ctx, "Email", email)
 
 	if err != nil {
-		return nil, fmt.Errorf("internal server error: %s", err)
-	}
-
-	if user == nil {
-		return nil, fmt.Errorf("user not found: %w", domain.ErrNotFound)
+		return nil, fmt.Errorf("error getting user: %w", err)
 	}
 
 	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password)); err != nil {
@@ -136,7 +133,7 @@ func (s *userService) UpdatePassword(ctx context.Context, ID uuid.UUID, password
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 
 	if err != nil {
-		return fmt.Errorf("error hasing password %w", err)
+		return fmt.Errorf("error hashing password: %w", err)
 	}
 
 	return s.usrRepo.UpdateField(ctx, ID, "Password", string(hash))

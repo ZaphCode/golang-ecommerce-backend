@@ -15,7 +15,7 @@ func (h *ProductHandler) GetProducts(c *fiber.Ctx) error {
 	ps, err := h.prodSvc.GetAll(c.UserContext())
 
 	if err != nil {
-		return h.RespErr(c, 500, "error getting products", err.Error())
+		return h.RespInternalErr(c, "error getting products", err)
 	}
 
 	return h.RespOK(c, 200, "all products", ps)

@@ -36,7 +36,7 @@ func TestCreateProduct(t *testing.T) {
 				Price:        14,
 				DiscountRate: 10,
 			},
-			WantStatus: http.StatusInternalServerError,
+			WantStatus: http.StatusBadRequest,
 		},
 		{
 			Desc: "create product success",

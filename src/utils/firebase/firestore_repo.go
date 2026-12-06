@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/ZaphCode/clean-arch/src/domain"
 	"github.com/ZaphCode/clean-arch/src/domain/base"
 	"github.com/ZaphCode/clean-arch/src/utils"
 
@@ -38,7 +39,7 @@ func NewFirestoreRepo[T base.Modelable](
 
 func (r *FirestoreRepo[T]) Save(ctx context.Context, m *T) error {
 	if m == nil {
-		return fmt.Errorf("cannot accept nil value")
+		return fmt.Errorf("cannot accept nil value: %w", domain.ErrInvalidInput)
 	}
 
 	docRef := r.Client.Collection(r.CollName).Doc((*m).GetStringID())
@@ -46,7 +47,7 @@ func (r *FirestoreRepo[T]) Save(ctx context.Context, m *T) error {
 	_, err := docRef.Create(ctx, m)
 
 	if err != nil {
-		return fmt.Errorf("creating user error: %w", err)
+		return fmt.Errorf("error creating %s: %w", r.ModelName, mapErr(err))
 	}
 
 	return nil
@@ -78,16 +79,14 @@ func (r *FirestoreRepo[T]) Find(ctx context.Context) ([]T, error) {
 	return ms, nil
 }
 
+// FindByID returns domain.ErrNotFound when the document doesn't exist.
 func (r *FirestoreRepo[T]) FindByID(ctx context.Context, ID uuid.UUID) (*T, error) {
 	ref := r.Client.Collection(r.CollName).Doc(ID.String())
 
 	s, err := ref.Get(ctx)
 
 	if err != nil {
-		if status.Code(err) == codes.NotFound {
-			return nil, nil
-		}
-		return nil, fmt.Errorf("docRef.Get(): %s", err.Error())
+		return nil, fmt.Errorf("error getting %s %s: %w", r.ModelName, ID, mapErr(err))
 	}
 
 	var m T
@@ -99,6 +98,8 @@ func (r *FirestoreRepo[T]) FindByID(ctx context.Context, ID uuid.UUID) (*T, erro
 	return &m, nil
 }
 
+// FindByField returns the first document whose field fld equals val,
+// or domain.ErrNotFound when there is none.
 func (r *FirestoreRepo[T]) FindByField(ctx context.Context, fld string, val interface{}) (*T, error) {
 	fv, err := utils.GetStructField(new(T), fld)
 
@@ -107,7 +108,7 @@ func (r *FirestoreRepo[T]) FindByField(ctx context.Context, fld string, val inte
 	}
 
 	if !utils.IsSameType(fv, val) {
-		return nil, fmt.Errorf("invalid type. the %s field only acepts %T values", fld, fv)
+		return nil, fmt.Errorf("invalid type. the %s field only acepts %T values: %w", fld, fv, domain.ErrInvalidInput)
 	}
 
 	ss, err := r.Client.
@@ -122,7 +123,7 @@ func (r *FirestoreRepo[T]) FindByField(ctx context.Context, fld string, val inte
 	}
 
 	if len(ss) <= 0 {
-		return nil, nil
+		return nil, fmt.Errorf("%s with %s == %v: %w", r.ModelName, fld, val, domain.ErrNotFound)
 	}
 
 	var m T
@@ -170,7 +171,7 @@ func (r *FirestoreRepo[T]) FindWhere(ctx context.Context, fld, cond string, val 
 
 func (r *FirestoreRepo[T]) Update(ctx context.Context, ID uuid.UUID, uf base.UpdateFields) error {
 	if uf == nil {
-		return fmt.Errorf("cannot accept nil value")
+		return fmt.Errorf("cannot accept nil value: %w", domain.ErrInvalidInput)
 	}
 
 	ref := r.Client.Collection(r.CollName).Doc(ID.String())
@@ -188,7 +189,7 @@ func (r *FirestoreRepo[T]) Update(ctx context.Context, ID uuid.UUID, uf base.Upd
 	_, err := ref.Update(ctx, updates)
 
 	if err != nil {
-		return err
+		return fmt.Errorf("error updating %s %s: %w", r.ModelName, ID, mapErr(err))
 	}
 
 	return nil
@@ -202,7 +203,7 @@ func (r *FirestoreRepo[T]) UpdateField(ctx context.Context, ID uuid.UUID, fld st
 	}
 
 	if !utils.IsSameType(fv, val) {
-		return fmt.Errorf("invalid type. the %s field only acepts %T values", fld, fv)
+		return fmt.Errorf("invalid type. the %s field only acepts %T values: %w", fld, fv, domain.ErrInvalidInput)
 	}
 
 	ref := r.Client.Collection(r.CollName).Doc(ID.String())
@@ -213,32 +214,38 @@ func (r *FirestoreRepo[T]) UpdateField(ctx context.Context, ID uuid.UUID, fld st
 	})
 
 	if err != nil {
-		return fmt.Errorf("error updating %s: %s", r.ModelName, err)
+		return fmt.Errorf("error updating %s %s: %w", r.ModelName, ID, mapErr(err))
 	}
 
 	return nil
 }
 
 func (r *FirestoreRepo[T]) Remove(ctx context.Context, ID uuid.UUID) error {
-	m, err := r.FindByID(ctx, ID)
-
-	if err != nil {
-		return fmt.Errorf("error looking for %s: %s", r.ModelName, err.Error())
-	}
-
-	if m == nil {
-		return fmt.Errorf("%s not found", r.ModelName)
+	if _, err := r.FindByID(ctx, ID); err != nil {
+		return err
 	}
 
 	ref := r.Client.Collection(r.CollName).Doc(ID.String())
 
-	_, err = ref.Delete(ctx)
-
-	if err != nil {
-		return fmt.Errorf("error deleting %s: %s", r.ModelName, err)
+	if _, err := ref.Delete(ctx); err != nil {
+		return fmt.Errorf("error deleting %s %s: %w", r.ModelName, ID, mapErr(err))
 	}
 
 	return nil
+}
+
+// mapErr wraps the gRPC errors that have a domain meaning with the domain error.
+func mapErr(err error) error {
+	switch status.Code(err) {
+	case codes.NotFound:
+		return fmt.Errorf("%w: %s", domain.ErrNotFound, err)
+	case codes.AlreadyExists:
+		return fmt.Errorf("%w: %s", domain.ErrAlreadyExists, err)
+	case codes.DeadlineExceeded:
+		return fmt.Errorf("%w: %s", domain.ErrTimeout, err)
+	default:
+		return err
+	}
 }
 
 func (r *FirestoreRepo[T]) clear() error {

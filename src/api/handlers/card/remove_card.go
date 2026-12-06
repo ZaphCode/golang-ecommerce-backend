@@ -28,7 +28,7 @@ func (h *CardHandler) RemoveUserCard(c *fiber.Ctx) error {
 	err := h.pmSvc.DetachCardFromCustomer(c.UserContext(), cardID, cusID)
 
 	if err != nil {
-		return h.RespErr(c, 500, "error detaching cards", err.Error())
+		return h.RespInternalErr(c, "error detaching cards", err)
 	}
 
 	return h.RespOK(c, 200, "card removed")

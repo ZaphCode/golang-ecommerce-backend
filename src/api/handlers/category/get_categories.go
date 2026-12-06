@@ -15,7 +15,7 @@ func (h *CategoryHandler) GetCategories(c *fiber.Ctx) error {
 	cs, err := h.catSvc.GetAll(c.UserContext())
 
 	if err != nil {
-		return h.RespErr(c, 500, "error getting categories", err.Error())
+		return h.RespInternalErr(c, "error getting categories", err)
 	}
 
 	return h.RespOK(c, 200, "all categories", cs)

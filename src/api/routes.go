@@ -24,6 +24,8 @@ func (s *Server) CreateAuthRoutes(
 	r.Get("/signout", authHdlr.SignOut)
 	r.Post("/signin", authHdlr.SignIn)
 	r.Post("/signup", authHdlr.SignUp)
+	r.Post("/forgot-password", authHdlr.ForgotPassword)
+	r.Post("/reset-password", authHdlr.ResetPassword)
 }
 
 func (s *Server) CreateUserRoutes(

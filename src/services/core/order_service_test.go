@@ -82,13 +82,13 @@ func (s *OrderServiceSuite) TestGetDetailedByID() {
 
 	s.Run("order not found", func() {
 		got, err := svc.GetDetailedByID(context.Background(), uuid.New(), owner)
-		s.NoError(err)
+		s.ErrorIs(err, domain.ErrNotFound)
 		s.Nil(got)
 	})
 
 	s.Run("order from another user", func() {
 		got, err := svc.GetDetailedByID(context.Background(), complete.ID, uuid.New())
-		s.NoError(err)
+		s.ErrorIs(err, domain.ErrNotFound, "must look like a missing order")
 		s.Nil(got, "must not expose orders from other users")
 	})
 }

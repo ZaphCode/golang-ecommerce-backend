@@ -20,12 +20,12 @@ func TestDeleteCategory(t *testing.T) {
 		{
 			Desc:       "category not found",
 			Path:       "/" + uuid.New().String(),
-			WantStatus: http.StatusInternalServerError,
+			WantStatus: http.StatusNotFound,
 		},
 		{
 			Desc:       "category with related products",
 			Path:       "/" + utils.CategoryExp3.ID.String(),
-			WantStatus: http.StatusInternalServerError,
+			WantStatus: http.StatusConflict,
 		},
 		{
 			Desc:       "delete category success",

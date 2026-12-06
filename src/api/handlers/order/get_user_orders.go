@@ -27,7 +27,7 @@ func (h *OrderHandler) GetOrders(c *fiber.Ctx) error {
 	os, err := h.ordSvc.GetAllByUserID(c.UserContext(), ud.ID)
 
 	if err != nil {
-		return h.RespErr(c, 500, "error getting user orders", err.Error())
+		return h.RespInternalErr(c, "error getting user orders", err)
 	}
 
 	return h.RespOK(c, 200, "all orders", os)
