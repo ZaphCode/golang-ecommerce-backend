@@ -25,30 +25,30 @@ func TestRefreshToken(t *testing.T) {
 		{
 			Desc:       "invalid refresh token",
 			Path:       "/?method=header",
-			Headers:    map[string]string{cfg.RefreshTokenHeader: "dsfal;l;fkda;lfka;lf33v/fadsfa"},
+			Headers:    utils.Headers{cfg.RefreshTokenHeader: "dsfal;l;fkda;lfka;lf33v/fadsfa"},
 			WantStatus: http.StatusBadRequest,
 		},
 		{
 			Desc:       "expired refresh token",
 			Path:       "/?method=header",
-			Headers:    map[string]string{cfg.RefreshTokenHeader: expiredToken},
+			Headers:    utils.Headers{cfg.RefreshTokenHeader: expiredToken},
 			WantStatus: http.StatusBadRequest,
 		},
 		{
 			Desc:       "token signed with another secret",
 			Path:       "/?method=header",
-			Headers:    map[string]string{cfg.RefreshTokenHeader: accessToken},
+			Headers:    utils.Headers{cfg.RefreshTokenHeader: accessToken},
 			WantStatus: http.StatusBadRequest,
 		},
 		{
 			Desc:       "refresh success by header",
 			Path:       "/?method=header",
-			Headers:    map[string]string{cfg.RefreshTokenHeader: refreshToken},
+			Headers:    utils.Headers{cfg.RefreshTokenHeader: refreshToken},
 			WantStatus: http.StatusOK,
 		},
 		{
 			Desc:       "refresh success by cookie",
-			Headers:    map[string]string{"Cookie": cfg.RefreshTokenCookie + "=" + refreshToken},
+			Headers:    utils.Headers{"Cookie": cfg.RefreshTokenCookie + "=" + refreshToken},
 			WantStatus: http.StatusOK,
 		},
 	}

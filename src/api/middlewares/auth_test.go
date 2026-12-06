@@ -27,22 +27,22 @@ func TestAuthRequired(t *testing.T) {
 		},
 		{
 			Desc:       "invalid access token",
-			Headers:    map[string]string{cfg.AccessTokenHeader: "dsfal;l;fkda;lfka;lf33v/fadsfa"},
+			Headers:    utils.Headers{cfg.AccessTokenHeader: "dsfal;l;fkda;lfka;lf33v/fadsfa"},
 			WantStatus: http.StatusUnauthorized,
 		},
 		{
 			Desc:       "expired access token",
-			Headers:    map[string]string{cfg.AccessTokenHeader: expiredToken},
+			Headers:    utils.Headers{cfg.AccessTokenHeader: expiredToken},
 			WantStatus: http.StatusUnauthorized,
 		},
 		{
 			Desc:       "token signed with another secret",
-			Headers:    map[string]string{cfg.AccessTokenHeader: refreshToken},
+			Headers:    utils.Headers{cfg.AccessTokenHeader: refreshToken},
 			WantStatus: http.StatusUnauthorized,
 		},
 		{
 			Desc:       "valid access token",
-			Headers:    map[string]string{cfg.AccessTokenHeader: accessToken},
+			Headers:    utils.Headers{cfg.AccessTokenHeader: accessToken},
 			WantStatus: http.StatusOK,
 			Check: func(t *testing.T, body map[string]any) {
 				ud, ok := utils.RespData(t, body)["user_data"].(map[string]any)

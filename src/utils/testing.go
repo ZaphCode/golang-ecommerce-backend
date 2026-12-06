@@ -107,7 +107,7 @@ func RunHandlerTests(
 
 // NewTestRequest builds a request for app.Test. When body is not nil it's
 // marshalled as JSON and the Content-Type header is set.
-func NewTestRequest(t *testing.T, method, path string, body any, headers map[string]string) *http.Request {
+func NewTestRequest(t *testing.T, method, path string, body any, headers Headers) *http.Request {
 	t.Helper()
 
 	var reqBody io.Reader
